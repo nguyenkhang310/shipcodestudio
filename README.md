@@ -19,7 +19,9 @@ npm run build
 
 ## Chỉnh nội dung
 
-- `src/lib/studio.ts`: dịch vụ, chi phí, FAQ, giải thưởng, chứng chỉ của Founder và các số liệu dự án (`projectFigures`).
+- `src/lib/showcase.ts`: bốn sản phẩm chiếu trên thiết bị 3D ở đầu trang: tên, mô tả, số liệu, link slide, video màn hình.
+- `src/lib/cv.ts`: phần Founder theo CV: học vấn, giải thưởng, sáu dự án kèm số đo, kỹ năng, chứng chỉ.
+- `src/lib/studio.ts`: dịch vụ, bốn bước làm việc, chi phí, FAQ.
 - `src/lib/projects.ts`: 20 dự án có mã nguồn công khai, công nghệ, ảnh, kết quả (`result`) và trạng thái fork. Dự án nằm ở tài khoản khác khai báo thêm `owner`.
 - `src/data/github-repositories.json`: snapshot metadata GitHub dùng để đối chiếu danh sách.
 - `src/lib/news.ts`, `src/pages/BlogPage.tsx`: Góc chia sẻ, lấy tin qua RSS2JSON, khử trùng lặp, xử lý lỗi từng nguồn.
@@ -27,32 +29,43 @@ npm run build
 
 ## Trang chủ: các cảnh cuộn
 
-Mỗi cảnh là một khối cao, bên trong có khung `.cine-pin` dính vào màn hình; component đổi vị trí cuộn thành chuyển động.
+Trang mở bằng một sân khấu three.js dính vào màn hình, sau đó là các cảnh cuộn dựng bằng CSS 3D và framer-motion.
 
 | Thứ tự | Component | Khi cuộn |
 | --- | --- | --- |
-| 1 | `HeroScene.tsx` | Hai dải đen mở ra như phim (một lần mỗi lượt xem), rồi video lùi dần thành màn hình laptop |
-| 2 | `Statement.tsx` | Bụi sáng tụ thành thiên hà, khung lập phương, điện thoại và `</>` theo bốn bước làm việc |
-| 3 | `ProjectTheatre.tsx` | Bảy màn hình treo thành vòng cung 3D, xoay lần lượt ra trước mặt |
-| 4 | `FigureFlight.tsx` | Bụi tụ thành từng con số, rồi vỡ ra bay qua người xem |
-| 5 | `ServiceReel.tsx` | Thẻ dịch vụ chạy ngang trên cùng vòng cung; điện thoại thì vuốt ngang |
-| 6 | `PricingOptions.tsx` | Ba thẻ giá trồi lên lệch nhịp, dùng chung với `/bang-gia` |
-| 7 | `FounderScene.tsx` | Đèn rọi sáng dần chân dung, hai nửa tên khép lại như áp phích phim, rồi tới giải thưởng |
-| 8 | `FinaleScene.tsx` | Bụi tụ thành chữ ShipCODE, máy quay bay xuyên qua chữ O vào màn hình liên hệ |
+| 1 | `show/ShowScene.tsx` | Logo ShipCODE gốc dựng nổi trên mặt biển, tách lớp khi cuộn |
+| 2 | `show/ShowScene.tsx` | Tàu container chạy qua bốn bước: yêu cầu, thiết kế, lập trình, bàn giao |
+| 3 | `show/ShowScene.tsx` | SellerPilot, SENTINAL, SeamNest, SmartLens chiếu trên iPhone và laptop 3D |
+| 4 | `ProjectWall.tsx`, `ProjectExplorer.tsx` | Tường ảnh 18 dự án nghiêng theo cuộn, rồi danh mục đủ 20 dự án |
+| 5 | `TikTok.tsx` | Hai video đã ghim, phát trong hai iPhone |
+| 6 | `ServiceContainers.tsx` | Mỗi dịch vụ là một container |
+| 7 | `PricingOptions.tsx` | Ba gói giá, dùng chung với `/bang-gia` |
+| 8 | `FounderScene.tsx` | CV của Nguyên Khang: học vấn, bục giải thưởng, dự án, kỹ năng, chứng chỉ |
+| 9 | `FinaleScene.tsx` | Logo ghép lại và lời mời liên hệ |
 
-- `src/components/studio/dust.ts`: bụi sáng vẽ bằng WebGL thuần (không thêm thư viện) và các hình bụi có thể tụ thành. `DustField.tsx` đặt bụi vào cảnh, chuẩn bị lúc trang rảnh và chỉ vẽ khi cảnh đang hiện. Máy không có WebGL vẫn đọc đủ chữ.
-- `FilmGrain.tsx`: lớp hạt phim mỏng phủ trang chủ.
-- `src/components/studio/scene.ts`: điều kiện bật cảnh ghim, `dwell` (giữ mỗi mục đứng yên một nhịp) và `useScrub`.
+### Sân khấu 3D (`src/components/show/`)
+
+- `timeline.ts`: độ dài từng nhịp, tính bằng số màn hình cuộn. Đổi thứ tự hay tốc độ ở đây.
+- `stage.ts`: máy quay, ánh sáng, chuyển cảnh. Tải riêng bằng `import("./stage")`, chỉ vẽ khi cảnh đang hiện.
+- `logo.ts`, `LogoLayers.tsx`: logo cắt từ `logo shipcode xóa phông.png` thành bốn lớp trong `src/assets/logo/`; mặt trước giữ nguyên điểm ảnh gốc, chỉ thêm cạnh dày. `LogoLayers` là bản CSS dùng ở cuối trang.
+- `devices.ts`: iPhone (71,5 × 149,6 mm, viền titan, Dynamic Island) và laptop. Mục `phone` trong `showcase.ts` chọn màu thanh trạng thái iOS cho từng sản phẩm.
+- `sea.ts`, `ship.ts`, `backdrop.ts`: biển, tàu, phông nền của từng sản phẩm.
+- Chữ là HTML thường, nằm trên canvas, nên vẫn đọc, chọn và tìm kiếm được.
+- Máy không có WebGL2, người dùng chọn giảm chuyển động, hoặc màn hình thấp hơn 540px sẽ thấy bản tĩnh đủ nội dung.
+
+### Phần còn lại
+
+- `IPhone.tsx`: khung iPhone bằng CSS có thanh trạng thái, Dynamic Island và vạch Home; dùng cho TikTok.
+- `scene.ts`: điều kiện bật cảnh ghim (`useSceneMotion`) và `useScrub`.
 - Dùng `useScrub` thay cho `useTransform(progress, [..], [..])`. Dạng mảng khiến framer-motion chuyển opacity sang hoạt ảnh cuộn gốc của trình duyệt, và phần tử hiện lại sai khi dải không phủ từ 0 đến 1.
-- `Motion.tsx`: `Reveal` chạy một lần khi vào màn hình, `Rise` và `SceneTitle` bám theo vị trí cuộn.
-- Người dùng chọn giảm chuyển động, hoặc màn hình thấp hơn 540px, sẽ thấy bố cục thường, không ghim, đủ nội dung.
-- `src/cinematic.css`: giao diện trang chủ, header, footer và phần chung của trang con; nạp sau cùng.
+- `Motion.tsx`: `Reveal` chạy một lần khi vào màn hình, `Rise` bám theo vị trí cuộn.
 - `SmoothScroll.tsx`: cuộn quán tính Lenis trên máy tính, khóa khi mở menu hoặc hộp thoại. Màn hình cảm ứng dùng cuộn gốc.
-- `TikTok.tsx`: hai video đã ghim, nhúng bằng trình phát chính thức.
+- CSS nạp theo thứ tự trong `src/main.tsx`: `type.css` (font), các file cũ, `brand.css` (màu, header, footer, trang con), `catalog.css` (tường ảnh, danh mục), `show.css` (sân khấu 3D), `home.css` (TikTok, dịch vụ, Founder, cuối trang).
+- Tiêu đề dùng Archivo nghiêng, bản rộng; chữ thường dùng Be Vietnam Pro. Cả hai được lưu cùng website, không gọi Google Fonts.
 
 ## Tài nguyên
 
-Video gốc trong thư mục gốc được giữ nguyên. Các bản dùng trên web, đã tối ưu H.264 và hỗ trợ phát nhanh, nằm trong `public/media/`. Các bản `*-hero.mp4` là đoạn giới thiệu chất lượng cao dùng làm nền; bản đầy đủ dùng trong phần dự án.
+Video gốc trong thư mục gốc được giữ nguyên. Các bản dùng trên web, đã tối ưu H.264 và hỗ trợ phát nhanh, nằm trong `public/media/`. Các đoạn ngắn trong `public/media/show/` chạy trên màn hình của iPhone và laptop 3D. Các bản `*-hero.mp4` và `property-outro*.mp4` thuộc giao diện cũ, hiện không trang nào dùng.
 
 Ảnh Founder giữ màu gốc từ avatar GitHub của Nguyên Khang. Ảnh Smart Fridge và nhận diện biển số lấy từ repository tương ứng. Dữ liệu dự án được chọn và kiểm tra từ tài khoản `github.com/nguyenkhang310`, không gọi GitHub API trong lúc người dùng mở website.
 
@@ -72,9 +85,13 @@ TikTok là dịch vụ bên ngoài: quyền riêng tư của video, mạng và c
 
 Năm ảnh bìa được tạo bằng công cụ image_gen tích hợp, lưu trong `public/projects/*-cover.webp`. Bộ prompt và nguồn ảnh ở `docs/project-image-prompts.md`; tên cuộc thi và phạm vi xác minh thông tin Founder ở `docs/founder-sources.md`.
 
-Video `1K04P7M1F_6MDU2G.mov` dùng cho dự án HCMUTE.SHIPCODE trong `ProjectTheatre.tsx`. Bản web `ai-challenge-demo.mp4` giữ nguyên luồng hình H.264 1392×720 của file gốc, bỏ âm thanh và tối ưu phát nhanh.
+Video `1K04P7M1F_6MDU2G.mov` dùng cho dự án HCMUTE.SHIPCODE trong danh mục dự án. Bản web `ai-challenge-demo.mp4` giữ nguyên luồng hình H.264 1392×720 của file gốc, bỏ âm thanh và tối ưu phát nhanh.
 
-Video R Shiny `6B3B9565-5F62-48A5-9193-9CF39112D5B6.mov` có bản giới thiệu 8 giây Full HD (`property-outro.mp4`) ở **cuối vòng video nền mở đầu**, sau SellerPilot và Climate Lab. Bản đầy đủ (`property-demo.mp4`) mở trong chi tiết repository bất động sản. Phần Founder không chứa video.
+Video R Shiny `6B3B9565-5F62-48A5-9193-9CF39112D5B6.mov` có bản đầy đủ (`property-demo.mp4`) mở trong chi tiết repository bất động sản. Phần Founder không chứa video.
+
+Video màn hình của SellerPilot, SENTINAL, SeamNest và SmartLens lấy từ slide của từng sản phẩm. Repository SmartLens để riêng tư nên website chỉ dẫn tới slide.
+
+`public/og-image.jpg` là ảnh hiện khi chia sẻ link. Chụp lại ảnh này khi đổi phần mở đầu.
 
 Góc chia sẻ giữ API RSS2JSON công khai có sẵn, không cần khóa API mới. Nội dung dẫn tới báo gốc, không sử dụng bài tĩnh thay cho nguồn tin. Nếu một nguồn gián đoạn, các nguồn khác vẫn hiển thị; khi tất cả nguồn lỗi, có nút thử lại và liên kết trực tiếp tới sáu báo.
 

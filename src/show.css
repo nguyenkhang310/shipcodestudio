@@ -1,0 +1,628 @@
+/* Opening show: text laid over the pinned 3D stage, and its still version. */
+.show {
+  position: relative;
+  height: calc(var(--length) * 100svh);
+  margin-top: calc(-1 * var(--site-header-height));
+}
+.show-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  background: linear-gradient(#060d21, #0f224d 48%, #2e4974 69%, #081228 69.2%);
+  color: #fff;
+}
+.show-pin > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.show-pin > canvas.is-ready {
+  opacity: 1;
+}
+.show-anchor {
+  position: absolute;
+  top: calc(var(--at) * 100svh);
+  width: 1px;
+  height: 1px;
+}
+.show-logo {
+  position: absolute;
+  top: calc(var(--site-header-height) + 1svh);
+  left: 50%;
+  width: min(62vw, 82svh);
+  translate: -50% 0;
+}
+
+/* Text of one beat: hidden until its scene starts. */
+.show-pin > section {
+  position: absolute;
+  z-index: 1;
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+.show-pin > section.is-on {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.show-pin > section:not(.is-on) .ln > span {
+  opacity: 0;
+  transform: translateY(105%) rotate(4deg);
+  transition-duration: 0.3s;
+}
+.show-pin > section .ln:nth-of-type(2) > span {
+  transition-delay: 0.08s;
+}
+.show-pin > section:not(.is-on) .ln > span {
+  transition-delay: 0s;
+}
+.show-hero-side,
+.show-product > *:not(h2) {
+  transition:
+    opacity 0.55s,
+    transform 0.8s var(--swing);
+}
+.show-product > *:nth-child(2) {
+  transition-delay: 0.16s;
+}
+.show-product > *:nth-child(3) {
+  transition-delay: 0.24s;
+}
+.show-product > *:nth-child(n + 4) {
+  transition-delay: 0.32s;
+}
+.show-pin > section:not(.is-on) > *:not(h1):not(h2) {
+  opacity: 0;
+  transform: translateY(34px);
+  transition-duration: 0.25s;
+  transition-delay: 0s;
+}
+
+/* Logo at first light */
+.show-hero {
+  inset: auto var(--gutter) clamp(28px, 5svh, 56px);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 30px 60px;
+}
+.show-hero h1 {
+  font-size: clamp(38px, 4.4vw, 76px);
+}
+.show-hero h1 em {
+  color: var(--amber);
+}
+.show-hero-side > p {
+  margin-bottom: 18px;
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 600;
+}
+
+/* Darker water behind the headline */
+.show-pin > .show-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8svh calc(-1 * var(--gutter)) -10svh;
+  background: linear-gradient(transparent, rgb(6 13 33 / 72%) 40%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.show-pin > .show-hero.is-on::before {
+  opacity: 1;
+}
+
+/* Working steps, on a dark side that fades into the sea */
+.show-pin > .show-voyage {
+  inset: 0 auto 0 0;
+  width: 56vw;
+  transition: visibility 0s 0.7s;
+}
+.show-pin > .show-voyage.is-on {
+  transition-delay: 0s;
+}
+.show-pin > .show-voyage > div {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  padding: calc(var(--site-header-height) + 12px) 19vw 24px var(--gutter);
+  background: linear-gradient(90deg, rgb(6 13 33 / 94%) 46%, rgb(6 13 33 / 0%));
+  opacity: 1;
+  transform: none;
+  transition: transform 0.7s var(--swing);
+}
+.show-pin > .show-voyage:not(.is-on) > div {
+  opacity: 1;
+  transform: translateX(-101%);
+  transition-duration: 0.5s;
+}
+.show-voyage h2 {
+  font-size: clamp(34px, 3.5vw, 60px);
+}
+.show-voyage ol {
+  margin-top: clamp(16px, 3.4svh, 38px);
+}
+.show-voyage li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  padding-block: clamp(9px, 1.7svh, 18px);
+}
+.show-voyage li + li {
+  border-top: 1px solid rgb(255 255 255 / 16%);
+}
+.show-voyage li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.6s var(--swing);
+}
+.show-voyage li.is-done::before,
+.show-voyage li.is-on::before {
+  transform: none;
+}
+.show-voyage b {
+  color: #7f8dab;
+  font-family: var(--display);
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+  transition: color 0.3s;
+}
+.show-voyage h3 {
+  font-size: clamp(19px, 1.5vw, 25px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #b8c2d6;
+  transition: color 0.3s;
+}
+.show-voyage .is-on b {
+  color: var(--amber);
+}
+.show-voyage .is-on h3 {
+  color: #fff;
+}
+.show-voyage li > div {
+  display: grid;
+  grid-template-rows: auto 0fr 0fr;
+  transition: grid-template-rows 0.55s var(--swing);
+}
+.show-voyage li.is-on > div {
+  grid-template-rows: auto 1fr 1fr;
+}
+.show-voyage li p,
+.show-voyage li strong {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.show-voyage li.is-on p,
+.show-voyage li.is-on strong {
+  opacity: 1;
+}
+.show-voyage li p {
+  color: #d5dcec;
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 1.6;
+}
+.show-voyage li p::before {
+  content: "";
+  display: block;
+  height: 6px;
+}
+.show-voyage li strong {
+  color: var(--amber);
+  font-size: 16px;
+  font-weight: 700;
+}
+.show-voyage li strong::before {
+  content: "";
+  display: block;
+  height: 6px;
+}
+
+/* Products */
+.show-pin > .show-product {
+  top: calc(50% + var(--site-header-height) / 2 - 34px);
+  left: var(--gutter);
+  width: min(41vw, 620px);
+  translate: 0 -50%;
+}
+.show-product h2 {
+  font-size: clamp(36px, 3.9vw, 68px);
+}
+.show-product h2 .ln:last-child {
+  font-size: 0.66em;
+}
+.show-text {
+  margin-top: 20px;
+  max-width: 33em;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.65;
+}
+.show-figures {
+  display: flex;
+  gap: 16px 36px;
+  margin-block: 24px 26px;
+}
+.show-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  max-width: 230px;
+}
+.show-figures dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(28px, 2.7vw, 46px);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.show-figures dt {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.show-note {
+  margin-top: 18px;
+  max-width: 36em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.show-product.is-sellerpilot,
+.show-product.is-smartlens {
+  color: var(--ink);
+}
+.show-product.is-sellerpilot h2 em,
+.show-product.is-smartlens h2 em {
+  color: var(--orange-text);
+}
+.show-product.is-sentinal h2 em,
+.show-product.is-seamnest h2 em {
+  color: var(--amber);
+}
+
+/* Product switcher */
+.show-rail {
+  position: absolute;
+  bottom: clamp(16px, 3.4svh, 34px);
+  left: var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 22px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.show-rail.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.show-rail button {
+  min-height: 44px;
+  min-width: 104px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.show-rail i {
+  display: block;
+  height: 3px;
+  margin-bottom: 9px;
+  background: currentColor;
+  opacity: 0.28;
+  transition:
+    opacity 0.3s,
+    background 0.3s;
+}
+.show-rail button[aria-pressed="true"] i {
+  background: var(--orange);
+  opacity: 1;
+}
+.show-pin[data-product="0"] .show-rail,
+.show-pin[data-product="3"] .show-rail {
+  color: var(--ink);
+}
+
+/* Layered logo */
+.logo-layers {
+  aspect-ratio: 1254 / 972;
+  perspective: 1200px;
+}
+.logo-layers > div {
+  position: relative;
+  height: 100%;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+}
+.logo-layers img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  /* Nearer layers shrink, so from the front the artwork is exact. */
+  transform: translateZ(calc(var(--z) * 1px)) scale(calc(1 - var(--z) / 1200));
+}
+
+@media (max-width: 1000px) and (min-aspect-ratio: 95/100) {
+  .show-pin > .show-product {
+    width: 46vw;
+  }
+}
+
+/* Upright screens: devices above, text below. Matches `upright` in stage.ts. */
+@media (max-aspect-ratio: 95/100) {
+  .show-logo {
+    top: calc(var(--site-header-height) + 5svh);
+    width: min(94vw, 62svh);
+  }
+  .show-hero {
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+    bottom: max(26px, env(safe-area-inset-bottom));
+  }
+  .show-hero h1 {
+    font-size: clamp(33px, 9.6vw, 84px);
+  }
+  .show-pin > .show-hero::before {
+    inset: -6svh calc(-1 * var(--gutter)) -10svh;
+    background: linear-gradient(transparent, rgb(6 13 33 / 84%) 30%);
+  }
+  .show-hero .cta {
+    padding-inline: 16px;
+  }
+  .show-pin > .show-voyage {
+    inset: auto 0 0;
+    width: auto;
+    height: max(44svh, 322px);
+  }
+  .show-pin > .show-voyage > div {
+    align-content: start;
+    padding: 50px var(--gutter) 20px;
+    background: linear-gradient(rgb(6 13 33 / 0%), rgb(6 13 33 / 96%) 58px);
+  }
+  .show-pin > .show-voyage:not(.is-on) > div {
+    transform: translateY(101%);
+  }
+  .show-voyage h2 {
+    font-size: clamp(27px, 7.4vw, 56px);
+  }
+  .show-pin .show-voyage ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .show-pin .show-voyage li {
+    position: static;
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .show-pin .show-voyage li::before {
+    display: none;
+  }
+  .show-pin .show-voyage li b {
+    display: block;
+    padding-bottom: 5px;
+    border-bottom: 3px solid rgb(255 255 255 / 20%);
+    font-size: 24px;
+    transition: border-color 0.3s;
+  }
+  .show-pin .show-voyage li.is-on b,
+  .show-pin .show-voyage li.is-done b {
+    border-color: var(--orange);
+  }
+  .show-pin .show-voyage li h3 {
+    font-size: clamp(21px, 5.6vw, 34px);
+  }
+  .show-pin .show-voyage li p,
+  .show-pin .show-voyage li strong {
+    font-size: clamp(16px, 4.3vw, 24px);
+  }
+  .show-pin .show-voyage li > div {
+    position: absolute;
+    inset: 56px 0 auto;
+    display: block;
+    opacity: 0;
+    transform: translateX(24px);
+    transition:
+      opacity 0.25s,
+      transform 0.5s var(--swing);
+  }
+  .show-pin .show-voyage li.is-on > div {
+    opacity: 1;
+    transform: none;
+  }
+  .show-voyage li strong {
+    display: block;
+  }
+  .show-pin > .show-product {
+    inset: auto var(--gutter) calc(80px + env(safe-area-inset-bottom));
+    top: auto;
+    width: auto;
+    translate: none;
+  }
+  .show-product h2 {
+    font-size: clamp(33px, 9.4vw, 78px);
+  }
+  .show-text {
+    margin-top: 10px;
+    font-size: clamp(15px, 4vw, 21px);
+    line-height: 1.5;
+  }
+  .show-figures {
+    gap: 24px;
+    margin-block: 12px 14px;
+  }
+  .show-figures dd {
+    font-size: clamp(25px, 6.8vw, 50px);
+  }
+  .show-figures dt {
+    margin-top: 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .show-note {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .show-product .cta-row .cta {
+    min-height: 46px;
+    padding: 9px 16px;
+    font-size: 15px;
+  }
+  .show-rail {
+    right: var(--gutter);
+    bottom: max(8px, env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .show-rail button {
+    min-width: 0;
+    font-size: 12.5px;
+  }
+}
+/* Phones whose browser bars leave little height */
+@media (max-aspect-ratio: 95/100) and (max-height: 700px) {
+  .show-hero {
+    gap: 10px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .show-hero-side > p {
+    margin-bottom: 12px;
+  }
+  .show-pin > .show-product {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .show-product h2 {
+    font-size: clamp(27px, 8vw, 60px);
+  }
+  .show-text {
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .show-figures {
+    margin-block: 8px 10px;
+  }
+  .show-figures dd {
+    font-size: clamp(22px, 6vw, 40px);
+  }
+  .show-product .cta-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .show-product .cta-row .cta {
+    min-height: 44px;
+    padding: 8px clamp(8px, 3vw, 12px);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .show-note {
+    margin-top: 8px;
+  }
+  .show-pin > .show-voyage {
+    height: max(44svh, 330px);
+  }
+}
+@media (max-aspect-ratio: 95/100) and (max-height: 640px) {
+  .show-figures {
+    display: none;
+  }
+  .show-text {
+    margin-bottom: 12px;
+  }
+}
+
+/* ---------- Still version ---------- */
+.show-still {
+  color: #fff;
+}
+.show-still .show-hero {
+  position: relative;
+  inset: auto;
+  flex-wrap: wrap;
+  padding: 24px var(--gutter) 48px;
+  background: linear-gradient(#060d21, #14295a 55%, #081228);
+}
+.show-still .show-logo {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: min(560px, 82vw);
+  margin: 0 auto;
+  translate: none;
+}
+.show-still .show-hero h1 {
+  flex: 1 1 420px;
+}
+.show-still .show-voyage {
+  padding: clamp(50px, 8vw, 100px) var(--gutter);
+  background: #081228;
+}
+.show-still .show-voyage > div {
+  padding: 0;
+  background: none;
+}
+.show-still .show-voyage ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px 40px;
+}
+.show-still .show-voyage li + li {
+  border-top: 0;
+}
+.show-still .show-voyage li::before {
+  display: none;
+}
+.show-still .show-product {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: center;
+  gap: 40px 60px;
+  padding: clamp(50px, 7vw, 100px) var(--gutter);
+}
+.show-still .show-product img {
+  width: 100%;
+  border-radius: 16px;
+}
+.show-still .is-sellerpilot {
+  background: #f3f2ef;
+}
+.show-still .is-sentinal {
+  background: #0d0d0e;
+}
+.show-still .is-seamnest {
+  background: #0c1f43;
+}
+.show-still .is-smartlens {
+  background: #f1efea;
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-still * {
+    transition: none !important;
+  }
+}

@@ -63,68 +63,6 @@ export const founder = {
   github: "https://github.com/nguyenkhang310",
   avatar: "/projects/founder.png",
 };
-/** Awards stated in the Founder's CV (2026). Link text names the competition, not the result. */
-export const founderAwards = [
-  {
-    rank: "Giải Nhất",
-    title: "UTE SV-Startup 2026",
-    detail: "Bảng Công nghiệp và Công nghệ.",
-  },
-  {
-    rank: "Giải Nhì",
-    title: "AWS Take Ownership Build Challenge 2026",
-    detail: "Dựng cửa hàng trực tuyến trong 90 phút.",
-    href: "https://github.com/nguyenkhang310/take-ownership",
-  },
-  {
-    rank: "Giải Ba",
-    title: "Hackathon HCM-UTE 2026",
-    detail: "ShipCODE SENTINAL, công cụ nhận biết lừa đảo.",
-    href: "https://github.com/nguyenkhang310/hackathon-ute-2026",
-  },
-  {
-    rank: "Top 10",
-    title: "UIT Data Science Challenge 2026",
-    detail: "Truy hồi và hỏi đáp pháp luật tiếng Việt.",
-    href: "https://github.com/solvarhuynh/UIT-Data-Science-Challenge-2026",
-  },
-  {
-    rank: "Tham gia",
-    title: "AI Challenge TP.HCM 2026",
-    detail: "Tìm kiếm và truy xuất khoảnh khắc trong video.",
-    href: "https://aichallenge.hochiminhcity.gov.vn/",
-  },
-];
-export const founderCertificates = [
-  "Data Engineering",
-  "Cloud Web Application Builder",
-  "Microservices and CI/CD Pipeline Builder",
-  "Cloud Foundations",
-  "Cloud Developing",
-];
-/** Figures from the project repositories and the Founder's CV. */
-export const projectFigures = [
-  {
-    value: "1,27 triệu",
-    label: "đoạn văn bản luật được lập chỉ mục để tìm căn cứ trả lời",
-    project: "Hỏi đáp pháp luật · UIT Data Science Challenge",
-  },
-  {
-    value: "29.326",
-    label: "tin bán và cho thuê nhà dùng để huấn luyện mô hình giá",
-    project: "Phân tích bất động sản TP.HCM",
-  },
-  {
-    value: "39.643",
-    label: "bản ghi khí hậu và phát thải, theo từng quốc gia và từng năm",
-    project: "Climate Lab",
-  },
-  {
-    value: "89,50%",
-    label: "diện tích vải được dùng, trung bình qua 33 lượt đo",
-    project: "SeamNest · IT Hackathon 2026",
-  },
-];
 export { projects, featuredProjects, projectFilters } from "./projects";
 export type { Project } from "./projects";
 export const steps = [

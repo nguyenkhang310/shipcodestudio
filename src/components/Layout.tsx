@@ -12,6 +12,18 @@ import {
   SmoothScroll,
   useSmoothScroll,
 } from "@/components/studio/SmoothScroll";
+/** Place on the page, leaving out the slide of the page that is entering. */
+function restingTop(element: HTMLElement) {
+  let top = 0;
+  for (
+    let node: HTMLElement | null = element;
+    node;
+    node = node.offsetParent as HTMLElement | null
+  )
+    top += node.offsetTop;
+  const { scrollPaddingTop } = getComputedStyle(document.documentElement);
+  return top - (parseFloat(scrollPaddingTop) || 0);
+}
 function RouteScroll({ expectedPath }: { expectedPath: string }) {
   const { pathname, hash } = useLocation(),
     scroll = useSmoothScroll(),
@@ -22,7 +34,7 @@ function RouteScroll({ expectedPath }: { expectedPath: string }) {
       const target = hash ? document.getElementById(hash.slice(1)) : null;
       if (scroll?.current) {
         scroll.current.resize();
-        scroll.current.scrollTo(target || 0, {
+        scroll.current.scrollTo(target ? restingTop(target) : 0, {
           immediate: !target,
           duration: 1.3,
         });

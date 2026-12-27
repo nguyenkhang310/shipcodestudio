@@ -114,9 +114,9 @@ export const Navbar = () => {
     >
       <nav className="nav-inner" aria-label="Điều hướng chính">
         <Link to="/" className="brand" aria-label="ShipCODE — Trang chủ">
-          <BrandMark size={40} priority decorative />
-          <span>
-            ShipCODE
+          <BrandMark size={56} priority decorative />
+          <span className="wordmark">
+            Ship<b>CODE</b>
           </span>
         </Link>
         <div className="desktop-nav">

@@ -1,120 +1,262 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowUpRight, Github } from "lucide-react";
-import { founder, founderAwards, founderCertificates } from "@/lib/studio";
-import { Reveal } from "./Motion";
+import { useRef, type CSSProperties } from "react";
+import { motion, useInView, useScroll } from "framer-motion";
+import { ArrowUpRight, Github, Linkedin } from "lucide-react";
+import { Heading } from "@/components/show/Heading";
+import { useTilt } from "@/components/show/useTilt";
+import {
+  awards,
+  certificates,
+  cvProjects,
+  profile,
+  skills,
+  type CvProject,
+  type Measure,
+} from "@/lib/cv";
 import { useSceneMotion, useScrub } from "./scene";
 
-/** Light comes up on the portrait while the name closes in, like a film poster. */
+/** The Founder's CV: who, awards, project work with results, skills. */
 export function FounderScene() {
-  const pinned = useSceneMotion();
-  const track = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: arriving } = useScroll({
-    target: track,
-    offset: ["start end", "start start"],
-  });
-  const { scrollYProgress: leaving } = useScroll({
-    target: track,
-    offset: ["start start", "end end"],
-  });
-  const first = useTransform([arriving, leaving], ([a, l]: number[]) =>
-    `${(a - 1) * 60 - l * 3}%`,
-  );
-  const second = useTransform([arriving, leaving], ([a, l]: number[]) =>
-    `${(1 - a) * 60 + l * 3}%`,
-  );
-  const scale = useTransform([arriving, leaving], ([a, l]: number[]) =>
-    1.28 - a * 0.2 - l * 0.08,
-  );
-  const light = useScrub(arriving, [0.45, 1], [0, 1]);
-  const beam = useTransform([arriving, leaving], ([a, l]: number[]) =>
-    (1 - a) * -26 + l * 9,
-  );
   return (
     <>
-      <div
-        ref={track}
-        className={pinned ? "cine-founder-track" : "cine-founder-still"}
-      >
-        <div className="cine-founder-stage">
-          <motion.div
-            className="cine-portrait"
-            style={pinned ? { opacity: light } : undefined}
-          >
-            <motion.img
-              src={founder.avatar}
-              alt="Nguyên Khang, Founder ShipCODE"
-              width={460}
-              height={460}
-              loading="lazy"
-              style={pinned ? { scale } : undefined}
-            />
-          </motion.div>
-          {pinned && (
-            <motion.div
-              className="cine-spotlight"
-              style={{ opacity: light, rotate: beam }}
-            />
-          )}
-          <h2>
-            <motion.span style={pinned ? { x: first } : undefined}>
-              Nguyên
-            </motion.span>{" "}
-            <motion.span style={pinned ? { x: second } : undefined}>
-              Khang
-            </motion.span>
-          </h2>
-          <p>{founder.role}</p>
-        </div>
-      </div>
-      <div className="cine-container cine-founder-details">
-        <Reveal className="cine-founder-about">
-          <p className="cine-lead">
-            Sinh viên ngành Kỹ thuật dữ liệu tại Trường Đại học Công nghệ Kỹ
-            thuật TP. Hồ Chí Minh (HCMUTE), khóa 2024–2028.
-          </p>
-          <p>
-            Làm sản phẩm web, di động và AI. Kinh nghiệm dự án gồm truy hồi và
-            xếp hạng lại văn bản, tinh chỉnh và đánh giá mô hình, tích hợp mô
-            hình ngôn ngữ lớn.
-          </p>
-          <h3>Chứng chỉ AWS Academy Graduate 2026</h3>
-          <ul>
-            {founderCertificates.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
+      <Portrait />
+      <Podium />
+      <Work />
+      <Skills />
+    </>
+  );
+}
+
+function Portrait() {
+  const target = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const live = useSceneMotion();
+  useTilt(card, 16);
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start end", "end start"],
+  });
+  const turn = useScrub(scrollYProgress, [0.05, 0.42, 1], [-64, 0, 14]);
+  const lift = useScrub(scrollYProgress, [0.05, 0.42, 1], [150, 0, -70]);
+  return (
+    <div ref={target} className="cv-top">
+      <div className="cv-panel" aria-hidden="true" />
+      <div className="cv-who">
+        <Heading lines={profile.name}>
+          <p>{profile.intro}</p>
+        </Heading>
+        <dl>
+          {profile.education.map((item) => (
+            <div key={item.label}>
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="cta-row">
+          <a className="cta" href={profile.github} target="_blank" rel="noreferrer">
+            <Github size={19} /> GitHub <ArrowUpRight size={17} />
+          </a>
           <a
-            className="cine-button is-quiet"
-            href={founder.github}
+            className="cta is-line"
+            href={profile.linkedin}
             target="_blank"
             rel="noreferrer"
           >
-            <Github size={18} /> nguyenkhang310 <ArrowUpRight size={16} />
+            <Linkedin size={19} /> LinkedIn <ArrowUpRight size={17} />
           </a>
-        </Reveal>
-        <ul className="cine-awards" aria-label="Giải thưởng và cuộc thi">
-          {founderAwards.map((award) => (
+        </div>
+      </div>
+      <motion.div
+        className="cv-photo"
+        style={live ? { rotateY: turn, y: lift } : undefined}
+      >
+        <div ref={card}>
+          <i />
+          <i />
+          <img
+            src={profile.portrait}
+            alt="Nguyên Khang, Founder ShipCODE"
+            width={460}
+            height={460}
+            loading="lazy"
+          />
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+function Podium() {
+  const stage = useRef<HTMLDivElement>(null);
+  const seen = useInView(stage, { once: true, amount: 0.45 });
+  const ranked = awards.filter((award) => award.height);
+  // Second place stands left of first, as on a real podium.
+  const order = [ranked[1], ranked[0], ranked[2], ranked[3]];
+  return (
+    <div className="cv-awards">
+      <div className="cv-awards-copy">
+        <Heading lines={["Giải thưởng", "năm 2026"]} />
+        <ul>
+          {awards.map((award) => (
             <li key={award.title}>
-              <Reveal className="cine-award">
-                <strong>{award.rank}</strong>
-                <div>
-                  <h3>
-                    {award.href ? (
-                      <a href={award.href} target="_blank" rel="noreferrer">
-                        {award.title} <ArrowUpRight size={18} />
-                      </a>
-                    ) : (
-                      award.title
-                    )}
-                  </h3>
-                  <p>{award.detail}</p>
-                </div>
-              </Reveal>
+              <b>{award.rank}</b>
+              <div>
+                <h3>
+                  {award.href ? (
+                    <a href={award.href} target="_blank" rel="noreferrer">
+                      {award.title} <ArrowUpRight size={18} />
+                    </a>
+                  ) : (
+                    award.title
+                  )}
+                </h3>
+                <p>{award.detail}</p>
+              </div>
             </li>
           ))}
         </ul>
       </div>
-    </>
+      <div
+        ref={stage}
+        className={`podium ${seen ? "is-on" : ""}`}
+        aria-hidden="true"
+      >
+        <div>
+          {order.map((award, index) => (
+            <div
+              key={award.title}
+              className="cube"
+              style={
+                { "--h": award.height, "--d": `${index * 0.09}s` } as CSSProperties
+              }
+            >
+              <i />
+              <i />
+              <strong>{award.rank}</strong>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Bar({ measure }: { measure: Measure }) {
+  const target = useRef<HTMLDivElement>(null);
+  const seen = useInView(target, { once: true, amount: 0.6 });
+  const { before, share, value, label } = measure;
+  return (
+    <div ref={target} className={`measure ${seen ? "is-on" : ""}`}>
+      <p>{label}</p>
+      {before && (
+        <div className="measure-row is-before">
+          <span>
+            <i style={{ "--w": before.share } as CSSProperties} />
+          </span>
+          <b>{before.value}</b>
+        </div>
+      )}
+      <div className="measure-row">
+        {share !== undefined && (
+          <span>
+            <i style={{ "--w": share } as CSSProperties} />
+          </span>
+        )}
+        <strong>{value}</strong>
+      </div>
+    </div>
+  );
+}
+
+function Work() {
+  return (
+    <div className="cv-work">
+      <Heading lines={["Dự án đã làm", "và kết quả đo được"]} />
+      <ol>
+        {cvProjects.map((project, index) => (
+          <WorkCard key={project.id} project={project} index={index} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function WorkCard({ project, index }: { project: CvProject; index: number }) {
+  const target = useRef<HTMLLIElement>(null);
+  // Cards pile up only where a whole card fits on the screen.
+  const stacked = useSceneMotion(1000);
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start end", "start 15%"],
+  });
+  const rotateX = useScrub(scrollYProgress, [0, 1], [-38, 0]);
+  const scale = useScrub(scrollYProgress, [0, 1], [0.9, 1]);
+  return (
+    <li
+      ref={target}
+      className={`work-slot ${stacked ? "is-stacked" : ""}`}
+      style={{ "--i": index } as CSSProperties}
+    >
+      <motion.article
+        className={`work-card is-${project.id}`}
+        style={stacked ? { rotateX, scale } : undefined}
+      >
+        <div className="work-copy">
+          <p className="work-context">{project.context}</p>
+          <h3>{project.name}</h3>
+          <p className="work-role">{project.role}</p>
+          <ul>
+            {project.work.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <div className="work-foot">
+            <a href={project.source} target="_blank" rel="noreferrer">
+              <Github size={18} /> Mã nguồn <ArrowUpRight size={16} />
+            </a>
+            {project.demo && (
+              <a href={project.demo} target="_blank" rel="noreferrer">
+                Bản chạy thử <ArrowUpRight size={16} />
+              </a>
+            )}
+            <span>{project.stack.join(", ")}</span>
+          </div>
+        </div>
+        <div className="work-measures">
+          {project.measures.map((measure) => (
+            <Bar key={measure.label} measure={measure} />
+          ))}
+          {project.note && <p className="work-note">{project.note}</p>}
+        </div>
+      </motion.article>
+    </li>
+  );
+}
+
+function Skills() {
+  return (
+    <div className="cv-skills">
+      <div>
+        <Heading lines={["Kỹ năng"]} />
+        <dl>
+          {skills.map((group) => (
+            <div key={group.name}>
+              <dt>{group.name}</dt>
+              <dd>{group.items}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="cv-certificates">
+        <Heading lines={["Chứng chỉ"]}>
+          <p>AWS Academy Graduate, 2026</p>
+        </Heading>
+        <ul>
+          {certificates.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

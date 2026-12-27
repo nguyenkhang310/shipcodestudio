@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#ffffff" />
     <title>ShipCODE — Phát triển phần mềm theo yêu cầu</title>
     <meta
       name="description"
@@ -23,7 +23,12 @@
       property="og:description"
       content="Website, ứng dụng di động, AI và IoT. Dự án của Nguyên Khang, Founder ShipCODE."
     />
-    <meta property="og:image" content="/media/introducing-poster.jpg" />
+    <meta
+      property="og:image"
+      content="https://shipcodestudio.vercel.app/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="icon"
@@ -40,19 +45,23 @@
       as="image"
       href="/brand/shipcode-mark-160-ab50c50754.webp"
       imagesrcset="/brand/shipcode-mark-80-0ab4bc3f7b.webp 80w, /brand/shipcode-mark-160-ab50c50754.webp 160w, /brand/shipcode-mark-320-0edfe59060.webp 320w"
-      imagesizes="40px"
+      imagesizes="56px"
       fetchpriority="high"
     />
-    <script>
-      if (location.pathname === "/") {
-        const heroPoster = document.createElement("link");
-        heroPoster.rel = "preload";
-        heroPoster.as = "image";
-        heroPoster.href = "/projects/sellerpilot.jpg";
-        heroPoster.fetchPriority = "high";
-        document.head.appendChild(heroPoster);
-      }
-    </script>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/assets/fonts/archivo-display-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/assets/fonts/archivo-display-vietnamese.woff2"
+      crossorigin
+    />
   </head>
   <body>
     <div id="root"></div>

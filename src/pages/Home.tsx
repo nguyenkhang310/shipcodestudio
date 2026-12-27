@@ -1,58 +1,44 @@
 import { ArrowUpRight } from "lucide-react";
-import { FigureFlight } from "@/components/studio/FigureFlight";
+import { Heading } from "@/components/show/Heading";
+import { ShowScene } from "@/components/show/ShowScene";
 import { FinaleScene } from "@/components/studio/FinaleScene";
-import { FilmGrain } from "@/components/studio/FilmGrain";
 import { FounderScene } from "@/components/studio/FounderScene";
-import { HeroScene } from "@/components/studio/HeroScene";
-import { SceneTitle } from "@/components/studio/Motion";
 import { PricingOptions } from "@/components/studio/PricingOptions";
 import { ProjectExplorer } from "@/components/studio/ProjectExplorer";
-import { ProjectTheatre } from "@/components/studio/ProjectTheatre";
-import { ServiceReel } from "@/components/studio/ServiceReel";
-import { Statement } from "@/components/studio/Statement";
+import { ProjectWall } from "@/components/studio/ProjectWall";
+import { ServiceContainers } from "@/components/studio/ServiceContainers";
 import { TikTok } from "@/components/studio/TikTok";
 import { founder } from "@/lib/studio";
 
 export default function Home() {
   return (
-    <main id="main-content" className="cinema">
-      <FilmGrain />
-      <HeroScene />
-      <Statement />
-      <section id="du-an" className="cine-projects">
-        <div className="cine-container">
-          <SceneTitle title="Dự án & mã nguồn">
-            <p>
-              Video quay từ các dự án của Nguyên Khang và nhóm. Cuộn để xem lần
-              lượt.
-            </p>
-            <a href={founder.github} target="_blank" rel="noreferrer">
-              GitHub nguyenkhang310 <ArrowUpRight size={16} />
-            </a>
-          </SceneTitle>
-        </div>
-        <ProjectTheatre />
-        <div className="cine-container">
-          <ProjectExplorer />
-          <TikTok compact />
-        </div>
+    <main id="main-content" className="home">
+      <ShowScene />
+      <section className="more" aria-label="Dự án khác">
+        <Heading lines={["Thêm dự án", "& mã nguồn"]}>
+          <p>Nguyên Khang làm riêng hoặc cùng nhóm. Bấm vào ảnh để xem chi tiết.</p>
+          <a className="cta is-line" href={founder.github} target="_blank" rel="noreferrer">
+            GitHub nguyenkhang310 <ArrowUpRight size={18} />
+          </a>
+        </Heading>
+        <ProjectWall />
+        <ProjectExplorer />
       </section>
-      <FigureFlight />
-      <section id="dich-vu" className="cine-services">
-        <ServiceReel />
+      <TikTok />
+      <section id="dich-vu" className="services">
+        <Heading lines={["Dịch vụ", "ShipCODE nhận làm"]} />
+        <ServiceContainers />
       </section>
-      <section id="chi-phi" className="cine-pricing">
-        <div className="cine-container">
-          <SceneTitle title="Chi phí thực hiện">
-            <p>
-              Gửi mô tả hoặc đề cương đang có. ShipCODE sẽ xem yêu cầu, trao đổi
-              phần cần làm và gửi báo giá trước khi bắt đầu.
-            </p>
-          </SceneTitle>
-          <PricingOptions />
-        </div>
+      <section id="chi-phi" className="pricing">
+        <Heading lines={["Chi phí", "thực hiện"]}>
+          <p>
+            Gửi mô tả hoặc đề cương đang có. ShipCODE sẽ xem yêu cầu, trao đổi
+            phần cần làm và gửi báo giá trước khi bắt đầu.
+          </p>
+        </Heading>
+        <PricingOptions />
       </section>
-      <section id="founder" className="cine-founder">
+      <section id="founder" className="cv">
         <FounderScene />
       </section>
       <FinaleScene id="lien-he-home" />

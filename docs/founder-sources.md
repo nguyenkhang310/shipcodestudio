@@ -7,7 +7,8 @@
 - Từng tham gia AI Challenge 2026.
 - Theo CV năm 2026: Giải Nhất UTE SV-Startup 2026 (Công nghiệp và Công nghệ), Giải Nhì AWS Take Ownership Build Challenge 2026, Giải Ba Hackathon HCM-UTE 2026, Top 10 UIT Data Science Challenge 2026 (LegalQA). Trước đây website ghi Top 12.
 - Năm chứng chỉ AWS Academy Graduate 2026.
-- Số liệu dự án lấy từ CV hoặc README của từng repository. Điểm GPA và email trong CV không đưa lên website.
+- Số liệu dự án lấy từ CV hoặc README của từng repository. Nội dung phần Founder nằm trong `src/lib/cv.ts`.
+- GPA 3,3/4,0 và liên kết LinkedIn trong CV có hiện trên website. Email trong CV không đưa lên.
 
 Các dấu mốc cá nhân được hiển thị theo lời cung cấp của chủ website. Nguồn dưới đây xác nhận **tên và đơn vị tổ chức cuộc thi**, không được coi là bằng chứng công khai xác nhận thành tích cá nhân. Kết quả Top 10 cũng được ghi trong README của repository đội HCMUTE-ShipCODE: https://github.com/solvarhuynh/UIT-Data-Science-Challenge-2026
 

@@ -72,32 +72,3 @@ export function Rise({
     </div>
   );
 }
-
-/** Section title that pulls into focus as it is scrolled up the screen. */
-export function SceneTitle({
-  title,
-  children,
-}: {
-  title: ReactNode;
-  children?: ReactNode;
-}) {
-  const target = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target,
-    offset: ["start end", "start 45%"],
-  });
-  const scale = useScrub(scrollYProgress, [0, 1], [1.3, 1]);
-  const opacity = useScrub(scrollYProgress, [0.1, 0.75], [0, 1]);
-  const y = useScrub(scrollYProgress, [0, 1], [90, 0]);
-  return (
-    <div ref={target} className="cine-title">
-      <motion.div style={reduced ? undefined : { y }}>
-        <motion.h2 style={reduced ? undefined : { scale, opacity }}>
-          {title}
-        </motion.h2>
-        {children && <Reveal className="cine-title-note">{children}</Reveal>}
-      </motion.div>
-    </div>
-  );
-}

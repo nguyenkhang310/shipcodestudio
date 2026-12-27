@@ -1,20 +1,69 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Music2, RotateCw } from "lucide-react";
-import { Reveal } from "./Motion";
+import { motion, useScroll } from "framer-motion";
+import {
+  ArrowUpRight,
+  Home,
+  MessageSquare,
+  Plus,
+  RotateCw,
+  Search,
+  ShoppingBag,
+  User,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { Heading } from "@/components/show/Heading";
 import { BrandMark } from "./BrandMark";
+import { IPhone } from "./IPhone";
+import { useSceneMotion, useScrub } from "./scene";
 const origin = "https://www.tiktok.com",
   profile = `${origin}/@shipcodestudio`;
 export const pinnedTikToks = [
-  { id: "7653750383654915348", label: "ShipCODE / 01" },
-  { id: "7632596989884157204", label: "ShipCODE / 02" },
+  { id: "7653750383654915348", label: "Video TikTok ShipCODE 1" },
+  { id: "7632596989884157204", label: "Video TikTok ShipCODE 2" },
 ] as const;
+/** The TikTok app on iOS around the video. It is a picture, not a control. */
+function AppChrome() {
+  return (
+    <div className="tok-app" aria-hidden="true">
+      <div className="tok-tabs">
+        <span>Đang follow</span>
+        <b>Dành cho bạn</b>
+        <Search />
+      </div>
+      <div className="tok-bar">
+        <b>
+          <Home fill="currentColor" />
+          Trang chủ
+        </b>
+        <span>
+          <ShoppingBag />
+          Cửa hàng
+        </span>
+        <i>
+          <Plus />
+        </i>
+        <span>
+          <MessageSquare />
+          Hộp thư
+        </span>
+        <span>
+          <User />
+          Hồ sơ
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function TikTokPlayer({ id, label }: { id: string; label: string }) {
   const host = useRef<HTMLDivElement>(null),
     frame = useRef<HTMLIFrameElement>(null);
   const [near, setNear] = useState(false),
     [ready, setReady] = useState(false),
     [failed, setFailed] = useState(false),
-    [attempt, setAttempt] = useState(0);
+    [attempt, setAttempt] = useState(0),
+    [loud, setLoud] = useState(false);
   const send = useCallback(
     (type: string) =>
       frame.current?.contentWindow?.postMessage(
@@ -76,101 +125,104 @@ function TikTokPlayer({ id, label }: { id: string; label: string }) {
   function retry() {
     setReady(false);
     setFailed(false);
+    setLoud(false);
     setAttempt((v) => v + 1);
   }
+  function toggleSound() {
+    send(loud ? "mute" : "unMute");
+    setLoud(!loud);
+  }
+  const playing = ready && !failed;
   return (
-    <div className="tiktok-video-card" ref={host}>
-      <div className="tiktok-player-frame">
+    <div className="tok-phone" ref={host}>
+      <IPhone>
         {near && (
           <iframe
             key={attempt}
             ref={frame}
-            src={`${origin}/player/v1/${id}?autoplay=1&loop=1&force_muted=1&controls=0&rel=0&description=0&music_info=0`}
+            src={`${origin}/player/v1/${id}?autoplay=1&loop=1&muted=1&controls=0&rel=0&description=0&music_info=0`}
             title={label}
             allow="autoplay; encrypted-media; fullscreen"
-            className={ready && !failed ? "is-ready" : ""}
+            className={playing ? "is-ready" : ""}
           />
         )}
-        <div className={`tiktok-cover ${ready && !failed ? "is-hidden" : ""}`}>
-          <Music2 size={21} />
-          <BrandMark size={130} decorative />
+        <div className={`tok-cover ${playing ? "is-hidden" : ""}`}>
+          <BrandMark size={150} decorative />
           <strong>@shipcodestudio</strong>
           {failed ? (
             <>
               <p>TikTok hiện chưa tải được.</p>
-              <button className="text-link" onClick={retry}>
-                <RotateCw size={13} />
-                Thử lại
+              <button className="cta" onClick={retry}>
+                <RotateCw size={16} /> Thử lại
               </button>
             </>
           ) : (
-            <p>{near ? "Đang tải video…" : label}</p>
+            <p>{near ? "Đang tải video…" : "Video trên TikTok"}</p>
           )}
-          <a
-            className="tiktok-external"
-            href={`${profile}/video/${id}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Mở trên TikTok <ArrowUpRight size={13} />
-          </a>
         </div>
-      </div>
-      <div className="tiktok-video-caption">
-        <span>@shipcodestudio</span>
+        <AppChrome />
+      </IPhone>
+      <div className="tok-actions">
+        <button onClick={toggleSound} disabled={!playing} aria-pressed={loud}>
+          {loud ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          {loud ? "Tắt tiếng" : "Bật tiếng"}
+        </button>
         <a
           href={`${profile}/video/${id}`}
           target="_blank"
           rel="noreferrer"
           aria-label={`Mở ${label} trên TikTok`}
         >
-          <ArrowUpRight size={15} />
+          Mở TikTok <ArrowUpRight size={16} />
         </a>
       </div>
     </div>
   );
 }
-export function TikTok({ compact = false }: { compact?: boolean }) {
+
+/** The studio's channel: two iPhones playing the pinned videos. */
+export function TikTok() {
+  const target = useRef<HTMLElement>(null);
+  const live = useSceneMotion();
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start end", "end start"],
+  });
+  const slide = useScrub(scrollYProgress, [0, 1], ["12%", "-46%"]);
+  const left = {
+    rotateY: useScrub(scrollYProgress, [0.08, 0.5, 1], [68, 13, -8]),
+    rotateZ: useScrub(scrollYProgress, [0.08, 0.5, 1], [-20, -5, 0]),
+    y: useScrub(scrollYProgress, [0.08, 0.5, 1], [260, 0, -60]),
+  };
+  const right = {
+    rotateY: useScrub(scrollYProgress, [0.08, 0.5, 1], [-74, -13, 8]),
+    rotateZ: useScrub(scrollYProgress, [0.08, 0.5, 1], [24, 5, 0]),
+    y: useScrub(scrollYProgress, [0.08, 0.5, 1], [420, 34, -130]),
+  };
+  const poses = [left, right];
   return (
-    <section
-      className={`social-section ${compact ? "project-channel" : ""}`}
-      aria-label="Kênh TikTok ShipCODE"
-    >
-      <div
-        className={
-          compact ? "project-channel-layout" : "container social-layout"
-        }
+    <section ref={target} className="tok" aria-label="Kênh TikTok ShipCODE">
+      <motion.p
+        className="tok-name"
+        aria-hidden="true"
+        style={live ? { x: slide } : undefined}
       >
-        <Reveal className="social-copy">
-          <a
-            className="project-channel-identity"
-            href={profile}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <BrandMark size={52} decorative />
-            <span>
-              <strong>ShipCODE Studio</strong>
-              <small>TikTok · @shipcodestudio</small>
-            </span>
-          </a>
-          <h2>{compact ? "Video trên kênh" : "Video dự án"}</h2>
-          <a
-            className="text-link"
-            href={profile}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Xem kênh TikTok <ArrowUpRight size={15} />
-          </a>
-        </Reveal>
-        <Reveal>
-          <div className="tiktok-video-grid">
-            {pinnedTikToks.map((video) => (
-              <TikTokPlayer key={video.id} {...video} />
-            ))}
-          </div>
-        </Reveal>
+        @shipcodestudio
+      </motion.p>
+      <div className="tok-copy">
+        <Heading lines={["Xem ShipCODE", "trên TikTok"]}>
+          <p>Video quay từ các sản phẩm ShipCODE làm ra.</p>
+        </Heading>
+        <a className="cta tok-follow" href={profile} target="_blank" rel="noreferrer">
+          Theo dõi @shipcodestudio <ArrowUpRight size={20} />
+        </a>
+      </div>
+      <div className="tok-phones">
+        {pinnedTikToks.map((video, index) => (
+          <motion.div key={video.id} style={live ? poses[index] : undefined}>
+            <TikTokPlayer {...video} />
+          </motion.div>
+        ))}
       </div>
     </section>
   );

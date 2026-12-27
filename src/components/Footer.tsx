@@ -6,8 +6,8 @@ export const Footer = () => (
   <footer className="studio-footer">
     <div className="studio-container">
       <div className="studio-footer-top">
-        <Link to="/" className="studio-footer-wordmark">
-          ShipCODE
+        <Link to="/" className="studio-footer-wordmark wordmark">
+          Ship<b>CODE</b>
         </Link>
         <div className="studio-footer-links">
           <Link to="/du-an">Dự án</Link>

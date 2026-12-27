@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 import {
   transform,
   useReducedMotion,
@@ -29,18 +29,6 @@ export function useSceneMotion(minimumWidth = 0) {
 export const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
 
-const smooth = (value: number) => value * value * (3 - 2 * value);
-
-/**
- * Turns even scroll progress into steps that rest on each item. `hold` is the
- * share of every step spent still, so a project can be read before it leaves.
- */
-export function dwell(position: number, hold = 0.45) {
-  const index = Math.floor(position);
-  const travel = clamp((position - index - hold / 2) / (1 - hold));
-  return index + smooth(travel);
-}
-
 /**
  * Maps scroll progress onto a range. Passing arrays to `useTransform` hands
  * opacity to a native scroll animation, which fades back to the element's own
@@ -52,22 +40,4 @@ export function useScrub<T extends string | number>(
   output: T[],
 ): MotionValue<T> {
   return useTransform(progress, transform(input, output));
-}
-
-/** Calls `measure` once mounted and again whenever the element is resized. */
-export function useMeasure<T extends HTMLElement>(
-  ref: RefObject<T>,
-  measure: (element: T) => void,
-) {
-  const latest = useRef(measure);
-  latest.current = measure;
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const run = () => latest.current(element);
-    run();
-    const observer = new ResizeObserver(run);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
 }
