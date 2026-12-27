@@ -9,7 +9,20 @@
   top: 0;
   height: 100svh;
   overflow: clip;
-  background: linear-gradient(#060d21, #0f224d 48%, #2e4974 69%, #081228 69.2%);
+  /* The dawn of the 3D scene, for the moment before that is ready. */
+  background:
+    radial-gradient(52% 8% at 50% 70%, rgb(236 170 110 / 40%), transparent),
+    radial-gradient(38% 46% at 64% 36%, rgb(255 138 52 / 14%), transparent),
+    linear-gradient(
+      #060d21,
+      #0a1736 24%,
+      #10234b 42%,
+      #213861 54%,
+      #3a4a6e 69%,
+      #33445f 71%,
+      #1c2b47 79%,
+      #0b162c
+    );
   color: #fff;
 }
 .show-pin > canvas {
@@ -18,6 +31,7 @@
   width: 100%;
   height: 100%;
   opacity: 0;
+  transition: opacity 0.6s;
 }
 .show-pin > canvas.is-ready {
   opacity: 1;
@@ -28,14 +42,6 @@
   width: 1px;
   height: 1px;
 }
-.show-logo {
-  position: absolute;
-  top: calc(var(--site-header-height) + 1svh);
-  left: 50%;
-  width: min(62vw, 82svh);
-  translate: -50% 0;
-}
-
 /* Text of one beat: hidden until its scene starts. */
 .show-pin > section {
   position: absolute;
@@ -73,20 +79,48 @@
 .show-product > *:nth-child(n + 4) {
   transition-delay: 0.32s;
 }
-.show-pin > section:not(.is-on) > *:not(h1):not(h2) {
+.show-pin > section:not(.is-on) > *:not(h2):not(.show-hero-copy, .show-logo),
+.show-pin > .show-hero:not(.is-on) .show-hero-side {
   opacity: 0;
   transform: translateY(34px);
   transition-duration: 0.25s;
   transition-delay: 0s;
 }
 
-/* Logo at first light */
-.show-hero {
-  inset: auto var(--gutter) clamp(28px, 5svh, 56px);
+/*
+ * Logo at first light. The room above the headline belongs to the logo: first
+ * its picture, then the 3D one, which `stage.ts` draws in the same box on the
+ * canvas in between.
+ */
+.show-pin > .show-hero {
+  inset: var(--site-header-height) 0 0;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+}
+.show-logo {
+  position: relative;
+  z-index: -1;
+  flex: 1;
+  min-height: 0;
+}
+.show-logo img {
+  position: absolute;
+  inset: 0;
+  width: 62vw;
+  max-width: none;
+  height: min(93%, 67svh);
+  margin: auto;
+  object-fit: contain;
+}
+.show-hero-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: 30px 60px;
+  padding: 0 var(--gutter) clamp(28px, 5svh, 56px);
 }
 .show-hero h1 {
   font-size: clamp(38px, 4.4vw, 76px);
@@ -101,17 +135,63 @@
 }
 
 /* Darker water behind the headline */
-.show-pin > .show-hero::before {
+.show-pin .show-hero-copy::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -8svh calc(-1 * var(--gutter)) -10svh;
+  inset: -8svh 0 0;
   background: linear-gradient(transparent, rgb(6 13 33 / 72%) 40%);
   opacity: 0;
   transition: opacity 0.4s;
 }
-.show-pin > .show-hero.is-on::before {
+.show-pin > .show-hero.is-on > .show-hero-copy::before {
   opacity: 1;
+}
+
+/*
+ * Entrance of the first screen, run by the browser before any script. `--seen`
+ * is the part already played in index.html, see `takeOver.ts`.
+ */
+.show-hero.is-first .show-logo img {
+  animation: opening-logo 1s var(--swing) var(--seen, 0ms) backwards;
+}
+.show-hero.is-first.is-on .ln > span {
+  animation: opening-line 0.9s var(--swing) calc(var(--seen, 0ms) + 120ms)
+    backwards;
+}
+.show-hero.is-first.is-on .ln:last-child > span {
+  animation-delay: calc(var(--seen, 0ms) + 220ms);
+}
+.show-hero.is-first.is-on .show-hero-side {
+  animation: opening-side 0.8s var(--swing) calc(var(--seen, 0ms) + 380ms)
+    backwards;
+}
+@keyframes opening-logo {
+  from {
+    opacity: 0;
+    transform: translateY(5%) scale(0.88);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes opening-line {
+  from {
+    transform: translateY(105%) rotate(4deg);
+  }
+}
+@keyframes opening-side {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+/* Addresses other than the first screen show only the header while loading. */
+.no-opening .opening > main {
+  display: none;
+}
+.no-opening .opening .desktop-nav {
+  visibility: hidden;
 }
 
 /* Working steps, on a dark side that fades into the sea */
@@ -373,21 +453,36 @@
 
 /* Upright screens: devices above, text below. Matches `upright` in stage.ts. */
 @media (max-aspect-ratio: 95/100) {
-  .show-logo {
-    top: calc(var(--site-header-height) + 5svh);
-    width: min(94vw, 62svh);
+  .show-pin {
+    background:
+      radial-gradient(75% 10% at 50% 66%, rgb(246 186 130 / 52%), transparent),
+      radial-gradient(90% 40% at 78% 36%, rgb(255 150 80 / 17%), transparent),
+      linear-gradient(
+        #10152a,
+        #1d223b 24%,
+        #2d3655 42%,
+        #4d526a 54%,
+        #75625f 62%,
+        #474152 66%,
+        #17203a 74%,
+        #0a162f
+      );
   }
-  .show-hero {
+  .show-logo img {
+    width: 95vw;
+    height: 94%;
+  }
+  .show-hero-copy {
     flex-direction: column;
     align-items: start;
     gap: 14px;
-    bottom: max(26px, env(safe-area-inset-bottom));
+    padding-bottom: max(26px, env(safe-area-inset-bottom));
   }
   .show-hero h1 {
     font-size: clamp(33px, 9.6vw, 84px);
   }
-  .show-pin > .show-hero::before {
-    inset: -6svh calc(-1 * var(--gutter)) -10svh;
+  .show-pin .show-hero-copy::before {
+    inset: -6svh 0 0;
     background: linear-gradient(transparent, rgb(6 13 33 / 84%) 30%);
   }
   .show-hero .cta {
@@ -396,7 +491,7 @@
   .show-pin > .show-voyage {
     inset: auto 0 0;
     width: auto;
-    height: max(44svh, 322px);
+    height: max(39svh, 322px);
   }
   .show-pin > .show-voyage > div {
     align-content: start;
@@ -508,9 +603,9 @@
 }
 /* Phones whose browser bars leave little height */
 @media (max-aspect-ratio: 95/100) and (max-height: 700px) {
-  .show-hero {
+  .show-hero-copy {
     gap: 10px;
-    bottom: max(18px, env(safe-area-inset-bottom));
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
   }
   .show-hero-side > p {
     margin-bottom: 12px;
@@ -557,24 +652,92 @@
   }
 }
 
+.show-warning {
+  display: none;
+}
+/* Phones: names, figures and buttons; the explanations stay on wide screens. */
+@media (max-width: 600px) {
+  .show-text,
+  .show-note,
+  .show-voyage li p {
+    display: none;
+  }
+  .show-warning {
+    display: block;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .show-product .show-figures {
+    margin-block: 18px 0;
+  }
+  .show-product .cta-row {
+    margin-top: 20px;
+  }
+  .show-pin > .show-voyage {
+    height: max(31svh, 250px);
+  }
+  .show-pin .show-voyage li strong {
+    margin-top: 4px;
+  }
+}
+/* Both buttons stay on one line */
+@media (max-width: 380px) {
+  .show-hero .cta-row {
+    gap: 8px;
+  }
+  .show-hero .cta {
+    gap: 6px;
+    padding-inline: 11px;
+    font-size: 15px;
+  }
+}
+
 /* ---------- Still version ---------- */
 .show-still {
   color: #fff;
 }
 .show-still .show-hero {
-  position: relative;
-  inset: auto;
-  flex-wrap: wrap;
-  padding: 24px var(--gutter) 48px;
+  padding-top: 24px;
   background: linear-gradient(#060d21, #14295a 55%, #081228);
 }
 .show-still .show-logo {
-  position: relative;
-  top: auto;
-  left: auto;
+  z-index: 0;
+}
+.show-still .show-logo img {
+  position: static;
   width: min(560px, 82vw);
-  margin: 0 auto;
-  translate: none;
+  height: auto;
+}
+.show-still .show-hero-copy {
+  flex-wrap: wrap;
+}
+/* A phone held sideways: logo and headline side by side on one screen */
+@media (max-height: 539px) and (min-aspect-ratio: 1/1) {
+  .show-still .show-hero {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    min-height: calc(100svh - var(--site-header-height));
+    padding-block: 12px;
+  }
+  .show-still .show-logo {
+    flex: 0 0 46%;
+  }
+  .show-still .show-logo img {
+    width: 100%;
+    max-height: calc(100svh - var(--site-header-height) - 24px);
+  }
+  .show-still .show-hero-copy {
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+    padding: 0 0 0 var(--gutter);
+  }
+  .show-still .show-hero h1 {
+    flex: none;
+    font-size: clamp(28px, 4.4vw, 46px);
+  }
 }
 .show-still .show-hero h1 {
   flex: 1 1 420px;

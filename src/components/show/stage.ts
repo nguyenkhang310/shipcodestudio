@@ -57,13 +57,15 @@ const punch = (t: number) => {
 };
 const pause = () => new Promise((resolve) => setTimeout(resolve));
 
-/** Upright screens: where the picture may be, as shares of the height. */
+/** Where pictures may be, as shares of the screen. */
 export interface Room {
+  /** Box of the logo picture on the first screen, by its middle. */
+  logo: { x: number; y: number; width: number; height: number };
   /** Below the site header. */
   top: number;
-  /** Above the headline. */
-  hero: number;
-  /** Above the tallest product text. */
+  /** Above the panel with the working steps; used on upright screens. */
+  voyage: number;
+  /** Above the tallest product text; used on upright screens. */
   product: number;
 }
 
@@ -72,6 +74,8 @@ export interface Stage {
   setPosition(value: number): void;
   setPointer(x: number, y: number): void;
   setRunning(running: boolean): void;
+  /** Brings the logo to life. Until then it stands as still as its picture. */
+  wake(): void;
   resize(room: Room): void;
   dispose(): void;
 }
@@ -80,9 +84,6 @@ interface StageOptions {
   canvas: HTMLCanvasElement;
   labels: string[];
   room: Room;
-  /** Plays the logo's landing; skipped when a still logo was already shown. */
-  intro: boolean;
-  onReady(): void;
   onLost(): void;
 }
 
@@ -97,15 +98,69 @@ interface CameraKey {
 const stepAt = (index: number) => HERO + STEP * (index + 0.5);
 const VIEWS: CameraKey[] = [
   { at: 0, azimuth: 0, elevation: 0, distance: 72, target: [0, 7, 0] },
-  { at: HERO * 0.36, azimuth: 0, elevation: 0, distance: 66, target: [0, 7, 0] },
-  { at: stepAt(0) - 0.12, azimuth: 50, elevation: 9, distance: 55, target: [1, 5, 0] },
-  { at: stepAt(0) + 0.14, azimuth: 42, elevation: 11, distance: 55, target: [1, 5, 0] },
-  { at: stepAt(1) - 0.12, azimuth: 14, elevation: 13, distance: 64, target: [0, 5, 0] },
-  { at: stepAt(1) + 0.14, azimuth: 4, elevation: 15, distance: 63, target: [0, 5, 0] },
-  { at: stepAt(2) - 0.12, azimuth: -34, elevation: 28, distance: 60, target: [0, 5, 0] },
-  { at: stepAt(2) + 0.14, azimuth: -42, elevation: 30, distance: 59, target: [0, 5, 0] },
-  { at: stepAt(3) - 0.12, azimuth: -58, elevation: 12, distance: 57, target: [0, 6, 0] },
-  { at: VOYAGE_END, azimuth: -70, elevation: 9, distance: 58, target: [5, 6, 0] },
+  {
+    at: HERO * 0.36,
+    azimuth: 0,
+    elevation: 0,
+    distance: 66,
+    target: [0, 7, 0],
+  },
+  {
+    at: stepAt(0) - 0.12,
+    azimuth: 50,
+    elevation: 9,
+    distance: 55,
+    target: [1, 5, 0],
+  },
+  {
+    at: stepAt(0) + 0.14,
+    azimuth: 42,
+    elevation: 11,
+    distance: 55,
+    target: [1, 5, 0],
+  },
+  {
+    at: stepAt(1) - 0.12,
+    azimuth: 14,
+    elevation: 13,
+    distance: 64,
+    target: [0, 5, 0],
+  },
+  {
+    at: stepAt(1) + 0.14,
+    azimuth: 4,
+    elevation: 15,
+    distance: 63,
+    target: [0, 5, 0],
+  },
+  {
+    at: stepAt(2) - 0.12,
+    azimuth: -34,
+    elevation: 28,
+    distance: 60,
+    target: [0, 5, 0],
+  },
+  {
+    at: stepAt(2) + 0.14,
+    azimuth: -42,
+    elevation: 30,
+    distance: 59,
+    target: [0, 5, 0],
+  },
+  {
+    at: stepAt(3) - 0.12,
+    azimuth: -58,
+    elevation: 12,
+    distance: 57,
+    target: [0, 6, 0],
+  },
+  {
+    at: VOYAGE_END,
+    azimuth: -70,
+    elevation: 9,
+    distance: 58,
+    target: [5, 6, 0],
+  },
 ];
 
 /** Where a device rests, relative to the middle of the group. */
@@ -121,13 +176,17 @@ const TRIO: Pose[] = [
   { x: -11.4, y: -0.5, z: -5, ry: 0.36, rz: 0 },
   { x: 11.4, y: -0.5, z: -5, ry: -0.36, rz: 0 },
 ];
+/** Upright screens: the middle phone fills the height, the others lean out. */
+const TRIO_UPRIGHT: Pose[] = [
+  { x: 0, y: 0, z: 6, ry: 0, rz: 0 },
+  { x: -9.6, y: -0.6, z: -8, ry: 0.3, rz: 0 },
+  { x: 9.6, y: -0.6, z: -8, ry: -0.3, rz: 0 },
+];
 
 export async function createStage({
   canvas,
   labels,
   room: firstRoom,
-  intro,
-  onReady,
   onLost,
 }: StageOptions): Promise<Stage> {
   const renderer = new WebGLRenderer({
@@ -143,7 +202,10 @@ export async function createStage({
   let room = firstRoom;
 
   const studio = new RoomEnvironment();
-  const environment = new PMREMGenerator(renderer).fromScene(studio, 0.03).texture;
+  const environment = new PMREMGenerator(renderer).fromScene(
+    studio,
+    0.03,
+  ).texture;
 
   /* ---- Sunrise, logo and ship ---- */
   const sea = new Scene();
@@ -165,7 +227,7 @@ export async function createStage({
     new HemisphereLight("#a9c1ec", "#10254f", 1.15),
   );
   const [logo] = await Promise.all([
-    buildLogo(),
+    buildLogo(touch && innerWidth <= 540 ? "small" : "large"),
     document.fonts.load('italic 800 48px "ShipCODE Display"', "Bàn giao LẬP"),
   ]);
   sea.add(logo.root);
@@ -191,10 +253,19 @@ export async function createStage({
   const holder = new Group();
   const shadow = buildShadow();
   holder.add(shadow, machine.model, ...phones.map((item) => item.model));
-  products.add(backdrop.mesh, front, warm, new AmbientLight("#fff", 0.15), holder);
+  products.add(
+    backdrop.mesh,
+    front,
+    warm,
+    new AmbientLight("#fff", 0.15),
+    holder,
+  );
 
   /* ---- Demo clips ---- */
-  const films = new Map<string, { texture: Texture; video?: HTMLVideoElement }>();
+  const films = new Map<
+    string,
+    { texture: Texture; video?: HTMLVideoElement }
+  >();
   const load = (source: string) => {
     if (films.has(source)) return;
     if (/\.(webp|jpg|png)$/.test(source)) {
@@ -245,7 +316,10 @@ export async function createStage({
   let frame = 0;
   let last = 0;
   let clock = 0;
-  let landing = intro ? 0 : 10;
+  /** Seconds since the 3D logo took the place of its picture. */
+  let awake = -1;
+  /** Share of its own movement the scene has, 0 while still a picture. */
+  let alive = 0;
   const pointer = { x: 0, y: 0, toX: 0, toY: 0 };
 
   function resize() {
@@ -264,6 +338,9 @@ export async function createStage({
     camera.setViewOffset(width, height, -x * width, y * height, width, height);
   }
 
+  /** How far below the middle the first screen has its horizon. */
+  const horizonDrop = () => (upright ? -0.05 : -0.15);
+
   const place = new Vector3();
   const aim = new Vector3();
   const heading = new Vector3();
@@ -280,7 +357,12 @@ export async function createStage({
     const elevation = degrees(lerp(a.elevation, b.elevation, t));
     const arrive = smooth(part(value, HERO * 0.4, HERO * 1.05));
     const reach =
-      lerp(a.distance, b.distance, t) * lerp(1, upright ? 1.5 : 1, arrive);
+      lerp(a.distance, b.distance, t) *
+      lerp(
+        1,
+        upright ? 1.42 * clamp((0.56 * height) / width, 0.95, 1.17) : 1,
+        arrive,
+      );
     aim.set(
       lerp(a.target[0], b.target[0], t),
       lerp(a.target[1], b.target[1], t),
@@ -292,14 +374,18 @@ export async function createStage({
       Math.cos(azimuth) * Math.cos(elevation),
     );
     seaCamera.position.copy(aim).addScaledVector(place, reach);
-    seaCamera.position.x += pointer.x * 1.4;
-    seaCamera.position.y += pointer.y * -0.7 + Math.sin(time * 0.7) * 0.14;
+    seaCamera.position.x += pointer.x * 1.4 * alive;
+    seaCamera.position.y +=
+      (pointer.y * -0.7 + Math.sin(time * 0.7) * 0.14) * alive;
     seaCamera.lookAt(aim);
-    const horizonDrop = upright ? -0.05 : -0.15;
     shift(
       seaCamera,
       lerp(0, upright ? 0 : 0.225, arrive),
-      lerp(horizonDrop, upright ? 0.2 : -0.05, arrive),
+      lerp(
+        horizonDrop(),
+        upright ? 0.49 - (room.top + room.voyage) / 2 : -0.05,
+        arrive,
+      ),
     );
     seaCamera.updateMatrixWorld();
 
@@ -310,7 +396,10 @@ export async function createStage({
     water.uniforms.sunDir.value.copy(heading);
     if (arrive < 1) logo.heart.getWorldPosition(sunSpot).project(seaCamera);
     const rise = smooth(part(value, HERO * 0.7, HERO * 1.2));
-    aim.copy(seaCamera.position).addScaledVector(heading, 300).project(seaCamera);
+    aim
+      .copy(seaCamera.position)
+      .addScaledVector(heading, 300)
+      .project(seaCamera);
     sky.uniforms.sun.value.set(
       lerp(sunSpot.x, aim.x, arrive),
       lerp(sunSpot.y, aim.y, arrive),
@@ -354,61 +443,56 @@ export async function createStage({
     const reach = 72;
     const seen = 2 * reach * Math.tan(degrees(17.5));
     const wide = seen * (width / height);
-    const free = room.hero - room.top;
-    const tall = upright ? free * 0.94 : Math.min(0.68, free * 0.96);
+    const box = room.logo;
     const size = Math.min(
-      (wide * (upright ? 0.95 : 0.62)) / logo.width,
-      (seen * tall) / logo.height,
+      (wide * box.width) / logo.width,
+      (seen * box.height) / logo.height,
     );
-    // Centre of the free space; the camera itself sits lower, see `horizonDrop`.
-    const lift = seen * ((upright ? 0.55 : 0.654) - (room.top + room.hero) / 2);
+    // The camera itself sits lower, see `horizonDrop`.
+    const lift = seen * (0.5 - horizonDrop() - box.y);
     root.scale.setScalar(size);
-    root.position.y = 7 + lift;
+    root.position.set(wide * (box.x - 0.5), 7 + lift, 0);
+    // Once awake it turns to show its thickness, then keeps swaying a little.
+    const turn = Math.sin(smooth(part(awake, 0.6, 3.8)) * Math.PI * 2);
     const lean = smooth(part(value, 0, HERO * 0.45));
     root.rotation.set(
-      pointer.y * 0.09 - lean * 0.05,
-      Math.sin(clock * 0.55) * 0.05 - 0.05 + pointer.x * 0.22 - lean * 0.3,
+      pointer.y * 0.09 * alive - lean * 0.05,
+      turn * -0.26 +
+        (Math.sin(clock * 0.55) * 0.05 - 0.05 + pointer.x * 0.22) * alive -
+        lean * 0.3,
       0,
     );
     const fly = burst * burst;
     const gone = 1 - smooth(part(burst, 0.3, 0.74));
-    // A band of light crosses the logo once it is complete, then now and then.
-    const beam = landing < 1.5 ? -1 : ((landing - 1.5) % 9) * 1.1 - 0.4;
-    const arrive = (from: number, to: number) =>
-      1 - Math.pow(1 - part(landing, from, to), 4);
+    // A band of light crosses the logo as it wakes, then now and then.
+    const beam = awake < 0.7 ? -1 : ((awake - 0.7) % 9) * 0.9 - 0.4;
     for (const { group, kind, front, setOpacity, setSheen } of pieces) {
       // Nearer pieces are drawn smaller, so from the front the artwork is exact.
       const shrink = 1 - (front * size) / reach;
       group.scale.setScalar(shrink);
       group.position.set(0, (lift * (shrink - 1)) / size, 0);
       const { position: at } = group;
-      let shown = 1;
       if (kind === "sun") {
-        shown = arrive(0, 1);
-        at.y -= (1 - shown) * 46 + fly * 130;
+        at.y -= fly * 130;
         at.z -= fly * 160;
       } else if (kind === "lines") {
-        shown = arrive(0.75, 1.5);
-        at.x -= (1 - shown) * 90 - fly * 60;
+        at.x += fly * 60;
         at.z += fly * 60;
       } else if (kind === "boat") {
-        shown = arrive(0.2, 1.25);
-        at.x -= (1 - shown) * 120 - fly * 210;
-        at.y += Math.sin(clock * 1.1) * 0.5 * shown;
+        at.x += fly * 210;
+        at.y += Math.sin(clock * 1.1) * 0.5 * alive;
         at.z += fly * 70;
       } else if (kind === "tag") {
-        shown = arrive(1.05, 1.7);
-        at.y -= (1 - shown) * 12 + fly * 90;
+        at.y -= fly * 90;
         at.z += fly * 150;
       } else {
         const upper = kind === "ship";
-        shown = upper ? arrive(0.4, 1.3) : arrive(0.58, 1.45);
-        at.z += (1 - shown) * 130 + fly * (upper ? 230 : 290);
+        at.z += fly * (upper ? 230 : 290);
         at.x += fly * (upper ? -46 : 40);
         at.y += fly * (upper ? 52 : -30);
         setSheen(beam);
       }
-      setOpacity(Math.min(1, shown * 1.15) * gone);
+      setOpacity(gone);
     }
   }
 
@@ -427,13 +511,19 @@ export async function createStage({
 
     const seen = 2 * 100 * Math.tan(degrees(12));
     const wide = seen * (width / height);
-    const cx = upright ? wide * 0.02 : wide * 0.2;
+    const cx = upright ? 0 : wide * 0.2;
     const cy = seen * (upright ? 0.5 - (room.top + room.product) / 2 : -0.015);
-    const unit = upright
-      ? Math.min((wide * 0.82) / 33, (seen * (room.product - room.top) * 0.9) / 23)
-      : Math.min((wide * 0.44) / 33, (seen * 0.68) / 22);
+    // Upright screens show the devices as large as the room above the text
+    // allows; the laptop may run off the side, the phone in front may not.
+    const tall = seen * (room.product - room.top);
+    const unit = !upright
+      ? Math.min((wide * 0.44) / 33, (seen * 0.68) / 22)
+      : shown === 0
+        ? Math.min((tall * 0.88) / 22.8, (wide * 1.16) / 30)
+        : Math.min((tall * 0.84) / 22, (wide * 1.12) / 33);
     uniforms.center.value.set(cx / seen, cy / seen);
-    uniforms.size.value = (unit * 12.6) / seen;
+    uniforms.size.value =
+      (upright ? Math.min(wide * 0.45, tall * 0.52) : unit * 12.6) / seen;
 
     holder.position.set(cx, cy, 0);
     holder.scale.setScalar(unit);
@@ -461,7 +551,7 @@ export async function createStage({
     if (shown === 0) {
       machine.model.visible = shadow.visible = false;
       phones.forEach((item, i) => {
-        const pose = TRIO[i];
+        const pose = (upright ? TRIO_UPRIGHT : TRIO)[i];
         const t = part(enter, i * 0.14, 0.72 + i * 0.14);
         const e = punch(t);
         const side = i === 1 ? -1 : 1;
@@ -473,12 +563,19 @@ export async function createStage({
         item.model.scale.setScalar(1.42);
         item.model.position.set(
           even * lerp(0.2, 1, e) + (1 - out(t)) * slide + leave * side * 5,
-          pose.y - (1 - out(t)) * rise + bob(i * 2) + leave * far * (1.2 + i * 0.2),
+          pose.y -
+            (1 - out(t)) * rise +
+            bob(i * 2) +
+            leave * far * (1.2 + i * 0.2),
           pose.z + (1 - t) * 24,
         );
         item.model.rotation.set(
           (1 - out(t)) * 1.1,
-          pose.ry - Math.atan(cx / 100) + (1 - out(t)) * side * Math.PI * 2 + drift * 0.4 + leave * side * 2.4,
+          pose.ry -
+            Math.atan(cx / 100) +
+            (1 - out(t)) * side * Math.PI * 2 +
+            drift * 0.4 +
+            leave * side * 2.4,
           pose.rz,
         );
         item.show(picture(0, i));
@@ -493,17 +590,26 @@ export async function createStage({
     const turn = out(part(enter, 0, 0.9));
     machine.model.visible = shadow.visible = enter > 0;
     machine.model.scale.setScalar(1);
+    // Half the width of the screen, seen from the middle of the group.
+    const brink = wide / unit / 2;
     machine.model.position.set(
-      -1.2 * mirrored + (1 - turn) * slide + leave * far * 0.5,
+      (upright ? -0.12 * brink : -1.2) * mirrored +
+        (1 - turn) * slide +
+        leave * far * 0.5,
       1.4 - (1 - turn) * rise + bob(0) * 0.7 + leave * far * 1.35,
       0,
     );
     machine.model.rotation.set(
       0.13 + (1 - turn) * 0.9 - leave * 0.4,
-      -0.36 * mirrored + (1 - turn) * Math.PI * 1.9 * mirrored + drift * 0.42 - leave * 2.6 * mirrored,
+      -0.36 * mirrored +
+        (1 - turn) * Math.PI * 1.9 * mirrored +
+        drift * 0.42 -
+        leave * 2.6 * mirrored,
       (1 - turn) * 0.3,
     );
-    const lid = out(part(enter, 0.42, 1)) * (1 - part(local, 0.78, 0.94) * (shown < PRODUCTS - 1 ? 1 : 0));
+    const lid =
+      out(part(enter, 0.42, 1)) *
+      (1 - part(local, 0.78, 0.94) * (shown < PRODUCTS - 1 ? 1 : 0));
     if (machine.lid) machine.lid.rotation.x = lerp(LID_CLOSED, LID_OPEN, lid);
     machine.show(picture(shown, 0));
     machine.sheen(local * 3 - 0.6);
@@ -512,16 +618,26 @@ export async function createStage({
 
     const [handset] = phones;
     const t = part(enter, 0.3, 1);
-    handset.model.scale.setScalar(0.98);
+    // In front of the laptop's keyboard, so nothing covers its foot.
+    const z = upright ? 23 : 13;
+    const nearer = 1 - (z * unit) / 100;
+    const size = upright ? ((tall * 0.84) / unit / 15) * nearer : 0.98;
+    handset.model.scale.setScalar(size);
     handset.model.position.set(
-      mirrored * 11.8 + (1 - punch(t)) * far * 0.9 + leave * far * 0.3,
-      -3 + (1 - out(t)) * 10 + bob(3) + leave * far * 1.7,
-      13,
+      mirrored * (upright ? (brink - 1.1) * nearer - size * 3.7 : 11.8) +
+        (1 - punch(t)) * far * 0.9 +
+        leave * far * 0.3,
+      (upright ? -0.7 : -3) + (1 - out(t)) * 10 + bob(3) + leave * far * 1.7,
+      z,
     );
     handset.model.rotation.set(
       0.03,
-      mirrored * (-0.42 - (1 - out(t)) * Math.PI * 1.7 + leave * 2.2) + drift * 0.5,
-      mirrored * -0.05,
+      mirrored *
+        ((upright ? -0.2 : -0.42) -
+          (1 - out(t)) * Math.PI * 1.7 +
+          leave * 2.2) +
+        drift * 0.5,
+      mirrored * (upright ? -0.03 : -0.05),
     );
     handset.model.visible = t > 0;
     handset.show(picture(shown, 1));
@@ -538,7 +654,8 @@ export async function createStage({
     last = now;
     const delta = Math.min(elapsed, 0.05);
     clock += delta;
-    landing += delta;
+    if (awake >= 0) awake += delta;
+    alive = smooth(part(awake, 0.6, 2.6));
     const before = position;
     position += (wanted - position) * (1 - Math.exp(-delta * 11));
     if (Math.abs(wanted - position) < 0.0004) position = wanted;
@@ -598,7 +715,6 @@ export async function createStage({
       await renderer.compileAsync(products, productCamera);
     })(),
   ]);
-  onReady();
   // Clips are ready before someone cuts straight to a product. Phones fetch
   // only the first product early; the rest follow while scrolling.
   const early = setTimeout(
@@ -628,6 +744,9 @@ export async function createStage({
         cancelAnimationFrame(frame);
         play(-1);
       }
+    },
+    wake: () => {
+      awake = 0;
     },
     resize: (next) => {
       room = next;

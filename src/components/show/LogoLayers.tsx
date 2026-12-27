@@ -1,29 +1,29 @@
 import type { CSSProperties } from "react";
-import back from "@/assets/logo/back.webp";
-import face from "@/assets/logo/face.webp";
-import plate from "@/assets/logo/plate.webp";
-import ship from "@/assets/logo/ship.webp";
+import { artwork } from "./artwork";
 
 /** The original artwork, cut into four pictures of the same size. */
 const LAYERS = [
-  { name: "back", src: back, depth: -44 },
-  { name: "ship", src: ship, depth: -12 },
-  { name: "plate", src: plate, depth: 14 },
-  { name: "face", src: face, depth: 26 },
+  { name: "back", ...artwork.back, depth: -44 },
+  { name: "ship", ...artwork.ship, depth: -12 },
+  { name: "plate", ...artwork.plate, depth: 14 },
+  { name: "face", ...artwork.face, depth: 26 },
 ];
 
 /**
- * The logo as stacked layers in CSS 3D. Used where the full 3D stage does not
- * run. Tilt it by setting --rx and --ry on a parent.
+ * The logo as stacked layers in CSS 3D. Tilt it by setting --rx and --ry on a parent.
  */
 export function LogoLayers({ className = "" }: { className?: string }) {
   return (
     <div className={`logo-layers ${className}`} role="img" aria-label="Logo ShipCODE">
       <div>
-        {LAYERS.map(({ name, src, depth }) => (
+        {LAYERS.map(({ name, large, small, depth }) => (
           <img
             key={name}
-            src={src}
+            src={small}
+            srcSet={`${small} 836w, ${large} 1254w`}
+            sizes="(max-width: 1000px) 62vw, 50vw"
+            loading="lazy"
+            decoding="async"
             width={1254}
             height={972}
             alt=""

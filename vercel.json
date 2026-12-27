@@ -6,13 +6,13 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|brand/).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/brand/(.*)",
+      "source": "/(brand|assets)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

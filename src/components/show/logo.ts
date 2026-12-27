@@ -22,11 +22,8 @@ import {
   TextureLoader,
   type Texture,
 } from "three";
-import back from "@/assets/logo/back.webp";
-import face from "@/assets/logo/face.webp";
 import outlines from "@/assets/logo/outlines.json";
-import plate from "@/assets/logo/plate.webp";
-import ship from "@/assets/logo/ship.webp";
+import { artwork } from "./artwork";
 
 /** Drawing units per pixel of the artwork. */
 const UNIT = 0.2;
@@ -124,11 +121,11 @@ export interface LogoPiece {
   setSheen(value: number): void;
 }
 
-export async function buildLogo() {
+export async function buildLogo(size: "large" | "small") {
   const loader = new TextureLoader();
   const [backMap, shipMap, plateMap, faceMap] = await Promise.all(
-    [back, ship, plate, face].map(async (source) => {
-      const texture = await loader.loadAsync(source);
+    [artwork.back, artwork.ship, artwork.plate, artwork.face].map(async (source) => {
+      const texture = await loader.loadAsync(source[size]);
       texture.colorSpace = NoColorSpace;
       texture.premultiplyAlpha = true;
       texture.anisotropy = 8;

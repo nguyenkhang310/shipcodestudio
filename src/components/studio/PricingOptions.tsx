@@ -1,12 +1,17 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
 import { plans } from "@/lib/studio";
+import { Deck } from "./Deck";
 import { Reveal, Rise } from "./Motion";
 
 export function PricingOptions() {
   return (
     <>
-      <div className="pricing-options">
+      <Deck
+        className="pricing-options"
+        label="Chọn gói"
+        names={plans.map((plan) => plan.name)}
+      >
         {plans.map((plan, index) => (
           <Rise
             className="pricing-option"
@@ -35,7 +40,7 @@ export function PricingOptions() {
             </Link>
           </Rise>
         ))}
-      </div>
+      </Deck>
       <div className="pricing-scope-note">
         <p>
           Đây là giá khởi điểm. Chi phí cụ thể được xác nhận sau khi xem tính

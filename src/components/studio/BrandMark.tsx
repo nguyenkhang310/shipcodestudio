@@ -19,7 +19,8 @@ export function BrandMark({
       alt={decorative ? "" : "Logo ShipCODE"}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
-      decoding="async"
+      // Drawn together with the page, or it would blink when React takes over.
+      decoding={priority ? "sync" : "async"}
     />
   );
 }

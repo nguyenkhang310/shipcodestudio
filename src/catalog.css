@@ -338,15 +338,97 @@
   line-height: 1.6;
 }
 @media (max-width: 1000px) {
-  .pricing-options,
+  .pricing-option > .rise-content {
+    padding: 26px;
+  }
+  .pricing-working-terms {
+    gap: 26px 30px;
+  }
+}
+@media (max-width: 700px) {
   .pricing-working-terms {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pricing-options {
-    gap: 34px;
+}
+
+/* ---------- Cards swiped sideways on phones and tablets, see `Deck` ---------- */
+.deck-tabs {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .deck.deck {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 24px var(--gutter);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-  .pricing-option p {
-    min-height: 0;
+  .deck.deck::-webkit-scrollbar {
+    display: none;
+  }
+  .deck > * {
+    flex: 0 0 min(81vw, 430px);
+    width: auto;
+    scroll-snap-align: center;
+  }
+  .deck-tabs {
+    display: flex;
+    gap: 10px;
+  }
+  .deck-tabs button {
+    display: grid;
+    align-content: start;
+    flex: 1;
+    min-width: 0;
+    max-width: 150px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .deck-tabs i {
+    display: block;
+    height: 3px;
+    margin-bottom: 8px;
+    background: currentColor;
+    opacity: 0.22;
+    transition:
+      opacity 0.3s,
+      background 0.3s;
+  }
+  .deck-tabs button[aria-pressed="true"] i {
+    background: var(--orange);
+    opacity: 1;
+  }
+}
+/* Cards turn away as they leave the middle, driven by the swipe itself. */
+@supports (animation-timeline: view(inline)) {
+  @media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    .deck > * {
+      animation: deck-turn linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes deck-turn {
+  0% {
+    transform: perspective(1200px) rotateY(-20deg) scale(0.94);
+  }
+  34%,
+  66% {
+    transform: perspective(1200px) rotateY(0deg) scale(1);
+  }
+  100% {
+    transform: perspective(1200px) rotateY(20deg) scale(0.94);
   }
 }
 

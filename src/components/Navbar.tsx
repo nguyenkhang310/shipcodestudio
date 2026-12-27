@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/studio/BrandMark";
 import { useActiveSection } from "@/lib/useActiveSection";
-import { restingTop, useTravel } from "@/lib/useTravel";
+import { useFollowAnchor } from "@/lib/useFollowAnchor";
 const pageLinks = [
   { to: "/dich-vu", label: "Dịch vụ" },
   { to: "/du-an", label: "Dự án" },
@@ -16,7 +16,7 @@ export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const { pathname, hash } = useLocation();
   const activeSection = useActiveSection(pathname === "/");
-  const travel = useTravel();
+  const follow = useFollowAnchor();
   const activeLabel = (
     {
       "trang-chu": "Trang chủ",
@@ -33,21 +33,7 @@ export const Navbar = () => {
       : pathname === to || pathname.startsWith(to + "/");
   function followAnchor(event: MouseEvent<HTMLAnchorElement>, to: string) {
     setOpen(false);
-    // Clicking an already selected hash must still return to that section.
-    if (
-      pathname !== "/" ||
-      !to.includes("#") ||
-      hash !== "#" + to.split("#")[1] ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
-    const target = document.getElementById(to.split("#")[1]);
-    if (!target) return;
-    event.preventDefault();
-    requestAnimationFrame(() => travel(restingTop(target)));
+    follow(event, to);
   }
   const links =
     pathname === "/"

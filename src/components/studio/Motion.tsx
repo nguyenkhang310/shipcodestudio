@@ -53,12 +53,12 @@ export function Rise({
     target,
     offset: ["start end", "start 55%"],
   });
-  // Stacked cards on narrow screens only need a small offset between them.
+  // Cards that are swiped sideways only fade in; their row would clip a rise.
   const compact = useMediaQuery("(max-width: 1000px)");
   const y = useScrub(
     scrollYProgress,
     [0, 1],
-    [compact ? Math.min(distance, 60) : distance, 0],
+    [compact ? 0 : distance, 0],
   );
   const opacity = useScrub(scrollYProgress, [0, 0.45], [0, 1]);
   return (

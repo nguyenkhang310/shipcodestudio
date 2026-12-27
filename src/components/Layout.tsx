@@ -18,8 +18,11 @@ function RouteScroll({ expectedPath }: { expectedPath: string }) {
     if (pathname !== expectedPath) return;
     const frame = requestAnimationFrame(() => {
       const target = hash ? document.getElementById(hash.slice(1)) : null;
-      // A page that has just opened starts at its place instead of moving there.
-      travel(target ? restingTop(target) : 0, { instant: !arrived.current });
+      // A page that has just opened starts at its place instead of moving
+      // there. Without a section it is at the top, or where someone already
+      // scrolled while it was loading.
+      if (target || arrived.current)
+        travel(target ? restingTop(target) : 0, { instant: !arrived.current });
       arrived.current = true;
     });
     return () => cancelAnimationFrame(frame);
@@ -31,7 +34,8 @@ function AnimatedRoutes() {
     outlet = useOutlet(),
     reduced = useReducedMotion();
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    // index.html already shows the first screen of the home page.
+    <AnimatePresence mode="wait" initial={pathname !== "/"}>
       <motion.div
         className="route-view"
         key={pathname}

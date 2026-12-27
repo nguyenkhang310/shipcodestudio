@@ -47,6 +47,7 @@ Trang mở bằng một sân khấu three.js dính vào màn hình, sau đó là
 
 - `timeline.ts`: độ dài từng nhịp, tính bằng số màn hình cuộn. Đổi thứ tự hay tốc độ ở đây.
 - `stage.ts`: máy quay, ánh sáng, chuyển cảnh. Tải riêng bằng `import("./stage")`, chỉ vẽ khi cảnh đang hiện.
+- `Hero.tsx`: màn hình đầu. `src/opening.tsx` và `vite.opening.ts` ghi sẵn phần này vào `index.html` lúc build, nên logo và tiêu đề hiện trước khi script chạy; `src/lib/takeOver.ts` nối tiếp hiệu ứng khi React thay vào.
 - `logo.ts`, `LogoLayers.tsx`: logo cắt từ `logo shipcode xóa phông.png` thành bốn lớp trong `src/assets/logo/`; mặt trước giữ nguyên điểm ảnh gốc, chỉ thêm cạnh dày. `LogoLayers` là bản CSS dùng ở cuối trang.
 - `devices.ts`: iPhone (71,5 × 149,6 mm, viền titan, Dynamic Island) và laptop. Mục `phone` trong `showcase.ts` chọn màu khung máy và thanh trạng thái iOS cho từng sản phẩm.
 - `sea.ts`, `ship.ts`, `backdrop.ts`: biển, tàu, phông nền của từng sản phẩm.
@@ -98,4 +99,4 @@ Góc chia sẻ giữ API RSS2JSON công khai có sẵn, không cần khóa API m
 
 Ảnh và video của SeamNest, ShipCODE SENTINAL, TTS Studio, DBSCAN, Take Ownership và sơ đồ UIT lấy từ repository tương ứng. Ảnh CardioPredict chụp từ bản chạy công khai. Hai video demo đã bỏ âm thanh và nén lại.
 
-Mobile: `src/mobile.css` chứa bố cục gọn cho trang con trên điện thoại; `BrandMark.tsx` dùng logo theo mật độ điểm ảnh; `use-media-query.ts` chọn video mobile ngay từ lần render đầu. Phạm vi thay đổi, số liệu tài nguyên và cách kiểm tra ở `docs/mobile-optimization.md`.
+Mobile: `Deck.tsx` là hàng thẻ vuốt ngang, `Dock.tsx` là thanh điều hướng ở đáy, điện thoại chỉ giữ tên, con số và nút bấm (cuối `home.css`, `show.css`). `src/mobile.css` chứa bố cục gọn cho trang con trên điện thoại; `BrandMark.tsx` dùng logo theo mật độ điểm ảnh; `use-media-query.ts` chọn video mobile ngay từ lần render đầu. Phạm vi thay đổi, số liệu tài nguyên và cách kiểm tra ở `docs/mobile-optimization.md`.

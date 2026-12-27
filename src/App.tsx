@@ -1,43 +1,47 @@
-import { lazy, useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { lazy, useEffect, useState, type ComponentType } from "react";
+import { BrowserRouter, matchPath, Routes, Route } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 
-const queryClient = new QueryClient();
+/** A page in its own file. Once fetched it renders at once, without a wait. */
+function page(path: string, load: () => Promise<{ default: ComponentType }>) {
+  let ready: ComponentType | null = null;
+  const fetchPage = async () => {
+    const module = await load();
+    ready = module.default;
+    return module;
+  };
+  const Later = lazy(fetchPage);
+  function Page() {
+    // Kept for as long as the page is open; swapping it would remount it.
+    const [View] = useState<ComponentType>(() => ready ?? Later);
+    return <View />;
+  }
+  return { path, fetchPage, element: <Page /> };
+}
 
-const pages = {
-  Home: () => import("./pages/Home"),
-  ServicesPage: () => import("./pages/ServicesPage"),
-  ProcessPage: () => import("./pages/ProcessPage"),
-  PricingPage: () => import("./pages/PricingPage"),
-  PortfolioPage: () => import("./pages/PortfolioPage"),
-  TechPage: () => import("./pages/TechPage"),
-  BlogPage: () => import("./pages/BlogPage"),
-  BlogPostPage: () => import("./pages/BlogPostPage"),
-  FAQPage: () => import("./pages/FAQPage"),
-  ContactPage: () => import("./pages/ContactPage"),
-  NotFound: () => import("./pages/NotFound"),
-};
-const Home = lazy(pages.Home);
-const ServicesPage = lazy(pages.ServicesPage);
-const ProcessPage = lazy(pages.ProcessPage);
-const PricingPage = lazy(pages.PricingPage);
-const PortfolioPage = lazy(pages.PortfolioPage);
-const TechPage = lazy(pages.TechPage);
-const BlogPage = lazy(pages.BlogPage);
-const BlogPostPage = lazy(pages.BlogPostPage);
-const FAQPage = lazy(pages.FAQPage);
-const ContactPage = lazy(pages.ContactPage);
-const NotFound = lazy(pages.NotFound);
+const pages = [
+  page("/", () => import("./pages/Home")),
+  page("/dich-vu", () => import("./pages/ServicesPage")),
+  page("/quy-trinh", () => import("./pages/ProcessPage")),
+  page("/bang-gia", () => import("./pages/PricingPage")),
+  page("/du-an", () => import("./pages/PortfolioPage")),
+  page("/cong-nghe", () => import("./pages/TechPage")),
+  page("/blog", () => import("./pages/BlogPage")),
+  page("/blog/:slug", () => import("./pages/BlogPostPage")),
+  page("/faq", () => import("./pages/FAQPage")),
+  page("/lien-he", () => import("./pages/ContactPage")),
+  page("*", () => import("./pages/NotFound")),
+];
+
+/** Fetches the page of an address, so the first render already has it. */
+export const fetchPageAt = (pathname: string) =>
+  pages.find(({ path }) => matchPath(path, pathname))!.fetchPage();
 
 /** Fetches the other pages once the first one has settled, so links open at once. */
 function usePagesInAdvance() {
   useEffect(() => {
     const timer = setTimeout(
-      () => Object.values(pages).forEach((load) => load().catch(() => {})),
+      () => pages.forEach(({ fetchPage }) => fetchPage().catch(() => {})),
       3500,
     );
     return () => clearTimeout(timer);
@@ -47,29 +51,15 @@ function usePagesInAdvance() {
 const App = () => {
   usePagesInAdvance();
   return (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/dich-vu" element={<ServicesPage />} />
-            <Route path="/quy-trinh" element={<ProcessPage />} />
-            <Route path="/bang-gia" element={<PricingPage />} />
-            <Route path="/du-an" element={<PortfolioPage />} />
-            <Route path="/cong-nghe" element={<TechPage />} />
-            <Route path="/blog" element={<BlogPage />} />
-            <Route path="/blog/:slug" element={<BlogPostPage />} />
-            <Route path="/faq" element={<FAQPage />} />
-            <Route path="/lien-he" element={<ContactPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          {pages.map(({ path, element }) => (
+            <Route key={path} path={path} element={element} />
+          ))}
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 };
 

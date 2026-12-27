@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+import App, { fetchPageAt } from "./App.tsx";
+import { noteOpening } from "./lib/takeOver";
 import "./type.css";
 import "./index.css";
 import "./studio.css";
@@ -10,4 +11,10 @@ import "./catalog.css";
 import "./show.css";
 import "./home.css";
 
-createRoot(document.getElementById("root")!).render(<App />);
+const root = createRoot(document.getElementById("root")!);
+fetchPageAt(window.location.pathname)
+  .catch(() => {})
+  .then(() => {
+    noteOpening();
+    root.render(<App />);
+  });

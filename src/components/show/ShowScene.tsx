@@ -1,13 +1,19 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useMotionValueEvent, useScroll } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useSceneMotion } from "@/components/studio/scene";
 import { useTravel } from "@/lib/useTravel";
 import { showcase, type ShowcaseItem } from "@/lib/showcase";
 import { steps } from "@/lib/studio";
+import { continueOpening } from "@/lib/takeOver";
+import { Hero } from "./Hero";
 import { Lines } from "./Lines";
-import { LogoLayers } from "./LogoLayers";
 import type { Room, Stage } from "./stage";
 import { beatAt, LENGTH, productAt, VOYAGE_END, type Beat } from "./timeline";
 
@@ -19,47 +25,50 @@ const hasWebGL = () => {
   }
 };
 
-/** Free height above the texts, for screens where they sit below the picture. */
+/** Where the texts leave room for the picture, see `Room`. */
 function measure(pin: HTMLElement): Room {
+  const width = pin.clientWidth || 1;
   const height = pin.clientHeight || 1;
-  const above = (selector: string) =>
-    Math.min(
-      ...[...pin.querySelectorAll<HTMLElement>(selector)].map(
-        (section) => section.offsetTop / height,
-      ),
-    );
+  const picture = pin.querySelector<HTMLElement>(".show-logo img")!;
+  let left = picture.offsetLeft;
+  let top = picture.offsetTop;
+  for (
+    let box = picture.offsetParent as HTMLElement | null;
+    box && box !== pin;
+    box = box.offsetParent as HTMLElement | null
+  ) {
+    left += box.offsetLeft;
+    top += box.offsetTop;
+  }
   const header = document.querySelector<HTMLElement>(".site-header");
   return {
+    logo: {
+      x: (left + picture.offsetWidth / 2) / width,
+      y: (top + picture.offsetHeight / 2) / height,
+      width: picture.offsetWidth / width,
+      height: picture.offsetHeight / height,
+    },
     top: (header?.offsetHeight ?? 68) / height,
-    hero: above(".show-hero"),
-    product: above(".show-product"),
+    voyage: pin.querySelector<HTMLElement>(".show-voyage")!.offsetTop / height,
+    product: Math.min(
+      ...[...pin.querySelectorAll<HTMLElement>(".show-product")].map(
+        (section) => section.offsetTop / height,
+      ),
+    ),
   };
 }
+
+/** Resolves when the entrance of the first screen has played. */
+const entrance = (pin: HTMLElement) =>
+  Promise.allSettled(
+    [...pin.querySelectorAll(".show-logo img")]
+      .flatMap((picture) => picture.getAnimations?.() ?? [])
+      .map((animation) => animation.finished),
+  );
 
 const place = (beat: Beat) => ("index" in beat ? beat.index : 0);
 
 const LABELS = ["YÊU CẦU", "THIẾT KẾ", "LẬP TRÌNH", "BÀN GIAO"];
-
-function HeroCopy() {
-  return (
-    <>
-      <h1>
-        <Lines lines={["Thiết kế & lập trình", "phần mềm"]} />
-      </h1>
-      <div className="show-hero-side">
-        <p>Website, ứng dụng di động, AI và IoT.</p>
-        <div className="cta-row">
-          <Link className="cta" to="/lien-he">
-            Liên hệ tư vấn <ArrowUpRight size={19} />
-          </Link>
-          <Link className="cta is-line" to="/#du-an">
-            Xem dự án <ArrowDown size={18} />
-          </Link>
-        </div>
-      </div>
-    </>
-  );
-}
 
 function ProductCopy({ item, index }: { item: ShowcaseItem; index: number }) {
   return (
@@ -95,6 +104,7 @@ function ProductCopy({ item, index }: { item: ShowcaseItem; index: number }) {
       <p className="show-note" data-index={index}>
         {item.note}
       </p>
+      {item.warning && <p className="show-warning">{item.warning}</p>}
     </>
   );
 }
@@ -121,7 +131,8 @@ function LiveShow({ onFail }: { onFail: () => void }) {
   fail.current = onFail;
   const travel = useTravel();
   const [ready, setReady] = useState(false);
-  const [waited, setWaited] = useState(false);
+  // The entrance of the headline plays once, not each time someone returns.
+  const [first, setFirst] = useState(true);
   const { scrollYProgress } = useScroll({
     target: track,
     offset: ["start start", "end end"],
@@ -132,6 +143,7 @@ function LiveShow({ onFail }: { onFail: () => void }) {
     const position = progress * LENGTH;
     stage.current?.setPosition(position);
     const next = beatAt(position);
+    if (next.kind !== "hero") setFirst(false);
     setBeat((current) =>
       current.kind === next.kind && place(current) === place(next)
         ? current
@@ -139,14 +151,10 @@ function LiveShow({ onFail }: { onFail: () => void }) {
     );
   });
 
+  useLayoutEffect(continueOpening, []);
+
   useEffect(() => {
     let cancelled = false;
-    let stillShown = false;
-    // Show the drawn logo if the 3D one takes long to arrive.
-    const timer = setTimeout(() => {
-      stillShown = true;
-      setWaited(true);
-    }, 1600);
     const pin = canvas.current!.parentElement!;
     const cleanup: (() => void)[] = [];
     import("./stage")
@@ -156,11 +164,6 @@ function LiveShow({ onFail }: { onFail: () => void }) {
           canvas: canvas.current,
           labels: LABELS,
           room: measure(pin),
-          intro: !stillShown && scrollYProgress.get() * LENGTH < 0.3,
-          onReady: () => {
-            clearTimeout(timer);
-            if (!cancelled) setReady(true);
-          },
           onLost: () => fail.current(),
         });
       })
@@ -181,7 +184,7 @@ function LiveShow({ onFail }: { onFail: () => void }) {
         size.observe(pin);
         // Texts change height when their fonts arrive or the screen narrows.
         pin
-          .querySelectorAll(".show-hero, .show-product")
+          .querySelectorAll(".show-hero-copy, .show-product")
           .forEach((section) => size.observe(section));
         const hide = () => {
           const box = pin.getBoundingClientRect();
@@ -206,6 +209,12 @@ function LiveShow({ onFail }: { onFail: () => void }) {
           created.dispose();
           stage.current = null;
         });
+        // The 3D logo takes the place of the picture once that stands still.
+        entrance(pin).then(() => {
+          if (cancelled) return;
+          created.wake();
+          setReady(true);
+        });
       })
       .catch((error) => {
         console.error("3D stage failed to start", error);
@@ -213,7 +222,6 @@ function LiveShow({ onFail }: { onFail: () => void }) {
       });
     return () => {
       cancelled = true;
-      clearTimeout(timer);
       cleanup.forEach((run) => run());
     };
   }, [scrollYProgress]);
@@ -239,15 +247,12 @@ function LiveShow({ onFail }: { onFail: () => void }) {
       style={{ "--length": LENGTH + 1 } as CSSProperties}
     >
       <div className="show-pin" data-beat={beat.kind} data-product={product}>
-        <canvas ref={canvas} aria-hidden="true" className={ready ? "is-ready" : ""} />
-        {!ready && waited && <LogoLayers className="show-logo" />}
-
-        <section
-          className={`show-hero ${on("hero")}`}
-          aria-label="Giới thiệu ShipCODE"
-        >
-          <HeroCopy />
-        </section>
+        <canvas
+          ref={canvas}
+          aria-hidden="true"
+          className={ready ? "is-ready" : ""}
+        />
+        <Hero on={beat.kind === "hero"} first={first} />
 
         <section
           className={`show-voyage ${beat.kind === "step" ? "is-on" : ""}`}
@@ -314,11 +319,11 @@ function LiveShow({ onFail }: { onFail: () => void }) {
 function StillShow() {
   return (
     <div className="show-still">
-      <section className="show-hero is-on" aria-label="Giới thiệu ShipCODE">
-        <LogoLayers className="show-logo" />
-        <HeroCopy />
-      </section>
-      <section className="show-voyage is-on" aria-label="Cách ShipCODE làm việc">
+      <Hero />
+      <section
+        className="show-voyage is-on"
+        aria-label="Cách ShipCODE làm việc"
+      >
         <div>
           <h2>Bốn bước làm việc</h2>
           <ol>
@@ -345,7 +350,11 @@ function StillShow() {
             <div>
               <ProductCopy item={item} index={index} />
             </div>
-            <img src={item.still} alt={`Giao diện ${item.name}`} loading="lazy" />
+            <img
+              src={item.still}
+              alt={`Giao diện ${item.name}`}
+              loading="lazy"
+            />
           </section>
         ))}
       </div>

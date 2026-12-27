@@ -374,6 +374,20 @@ h2 em {
     color: var(--ink);
   }
 }
+/* The menu already lists the pages, so phones keep channels and contact. */
+@media (max-width: 600px) {
+  .studio-footer .studio-footer-links {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-flow: row wrap;
+    gap: 4px 24px;
+  }
+  .studio-footer .studio-footer-wordmark + .studio-footer-links,
+  .studio-footer-bottom > a,
+  .studio-footer-bottom > span:last-child {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ln > span,
   .cta,

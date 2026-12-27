@@ -1,4 +1,6 @@
+import { startTransition, useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { Dock } from "@/components/Dock";
 import { Heading } from "@/components/show/Heading";
 import { ShowScene } from "@/components/show/ShowScene";
 import { FinaleScene } from "@/components/studio/FinaleScene";
@@ -11,9 +13,21 @@ import { TikTok } from "@/components/studio/TikTok";
 import { founder } from "@/lib/studio";
 
 export default function Home() {
+  // The first screen comes first; the ten screens below it follow in small
+  // steps. A link to a section needs the whole page at once.
+  const [whole, setWhole] = useState(() => window.location.hash !== "");
+  useEffect(() => startTransition(() => setWhole(true)), []);
   return (
     <main id="main-content" className="home">
       <ShowScene />
+      {whole && <Sections />}
+    </main>
+  );
+}
+
+function Sections() {
+  return (
+    <>
       <section className="more" aria-label="Dự án khác">
         <Heading lines={["Thêm dự án", "& mã nguồn"]}>
           <p>Nguyên Khang làm riêng hoặc cùng nhóm. Bấm vào ảnh để xem chi tiết.</p>
@@ -42,6 +56,7 @@ export default function Home() {
         <FounderScene />
       </section>
       <FinaleScene id="lien-he-home" />
-    </main>
+      <Dock />
+    </>
   );
 }

@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 import { ArrowUpRight, RefreshCw, Newspaper } from "lucide-react";
 import { Page, PageHeader } from "@/components/Page";
 import { Reveal } from "@/components/studio/Motion";
@@ -48,7 +52,17 @@ function NewsMeta({ article }: { article: NewsArticle }) {
     </div>
   );
 }
+// Lives as long as the tab, so coming back shows the news at once.
+const queryClient = new QueryClient();
+
 export default function BlogPage() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <NewsDesk />
+    </QueryClientProvider>
+  );
+}
+function NewsDesk() {
   const [activeTab, setActiveTab] = useState(0);
   const [visible, setVisible] = useState(12);
   const feed = newsFeeds[activeTab];

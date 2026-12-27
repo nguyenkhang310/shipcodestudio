@@ -7,6 +7,8 @@ export interface ShowcaseItem {
   text: string;
   figures: { value: string; label: string }[];
   note: string;
+  /** The part of the note that phones keep, where the rest is left out. */
+  warning?: string;
   deck: string;
   source?: string;
   /** Clips or pictures: laptop then phone, or middle, left and right phone. */
@@ -56,6 +58,7 @@ export const showcase: ShowcaseItem[] = [
       { value: "Web + App", label: "React và Expo" },
     ],
     note: "Dự án nhóm. Kết quả là cảnh báo, không thay cho xác minh chính thức.",
+    warning: "Kết quả chỉ là cảnh báo.",
     deck: "https://sentinal-shipcode.vercel.app/",
     source: `${github}/hackathon-ute-2026`,
     screens: [`${clips}/sentinal-web.mp4`, `${clips}/sentinal-app.mp4`],
@@ -88,6 +91,7 @@ export const showcase: ShowcaseItem[] = [
       { value: "101", label: "quy tắc, đang chờ chuyên gia duyệt" },
     ],
     note: "Bản dự thi VNPT AI Hackathon, dùng để tham khảo, không phải trang của cơ quan nhà nước.",
+    warning: "Bản dự thi, không phải trang nhà nước.",
     deck: "https://smartlens-gioi-thieu.vercel.app/",
     screens: [`${clips}/smartlens-web.mp4`, `${clips}/smartlens-app.mp4`],
     phone: { ink: "dark" },

@@ -3,6 +3,8 @@ export const profile = {
   name: ["Bùi Nguyễn", "Nguyên Khang"] as [string, string],
   intro:
     "Founder ShipCODE, sinh viên năm ba ngành Kỹ thuật dữ liệu. Làm AI ứng dụng, dữ liệu và phần mềm: truy hồi văn bản, tinh chỉnh mô hình, tích hợp mô hình ngôn ngữ lớn, web và ứng dụng di động.",
+  /** Phones show this instead of the intro. */
+  brief: "Founder ShipCODE, sinh viên năm ba ngành Kỹ thuật dữ liệu.",
   portrait: "/projects/founder.png",
   github: "https://github.com/nguyenkhang310",
   linkedin: "https://www.linkedin.com/in/nguyenkhang310/",
@@ -212,23 +214,58 @@ export const cvProjects: CvProject[] = [
 export const skills = [
   {
     name: "Lập trình & dữ liệu",
-    items: "Python, SQL, R, TypeScript, C++, pandas, thu thập và kiểm tra dữ liệu",
+    items: [
+      "Python",
+      "SQL",
+      "R",
+      "TypeScript",
+      "C++",
+      "pandas",
+      "thu thập và kiểm tra dữ liệu",
+    ],
   },
   {
     name: "Học máy",
-    items: "PyTorch, Hugging Face Transformers, scikit-learn, XGBoost, đánh giá mô hình",
+    items: [
+      "PyTorch",
+      "Hugging Face Transformers",
+      "scikit-learn",
+      "XGBoost",
+      "đánh giá mô hình",
+    ],
   },
   {
     name: "LLM & truy hồi",
-    items: "Gemini API, RAG, FAISS, BM25, xếp hạng lại bằng cross-encoder",
+    items: [
+      "Gemini API",
+      "RAG",
+      "FAISS",
+      "BM25",
+      "xếp hạng lại bằng cross-encoder",
+    ],
   },
   {
     name: "Ứng dụng & trực quan",
-    items: "React, React Native (Expo), FastAPI, Flask, Plotly Dash, R Shiny",
+    items: [
+      "React",
+      "React Native (Expo)",
+      "FastAPI",
+      "Flask",
+      "Plotly Dash",
+      "R Shiny",
+    ],
   },
   {
     name: "Công cụ & hạ tầng",
-    items: "Git, Docker, SQLite, PostgreSQL, Modal, Vercel, AWS (S3, CloudFront, API Gateway, EC2)",
+    items: [
+      "Git",
+      "Docker",
+      "SQLite",
+      "PostgreSQL",
+      "Modal",
+      "Vercel",
+      "AWS (S3, CloudFront, API Gateway, EC2)",
+    ],
   },
 ];
 

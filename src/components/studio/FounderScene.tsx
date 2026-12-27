@@ -1,6 +1,6 @@
-import { useRef, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { motion, useInView, useScroll } from "framer-motion";
-import { ArrowUpRight, Github, Linkedin } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Github, Linkedin } from "lucide-react";
 import { Heading } from "@/components/show/Heading";
 import { useTilt } from "@/components/show/useTilt";
 import {
@@ -12,6 +12,7 @@ import {
   type CvProject,
   type Measure,
 } from "@/lib/cv";
+import { Deck } from "./Deck";
 import { useSceneMotion, useScrub } from "./scene";
 
 /** The Founder's CV: who, awards, project work with results, skills. */
@@ -42,7 +43,8 @@ function Portrait() {
       <div className="cv-panel" aria-hidden="true" />
       <div className="cv-who">
         <Heading lines={profile.name}>
-          <p>{profile.intro}</p>
+          <p className="is-long">{profile.intro}</p>
+          <p className="is-brief">{profile.brief}</p>
         </Heading>
         <dl>
           {profile.education.map((item) => (
@@ -53,7 +55,12 @@ function Portrait() {
           ))}
         </dl>
         <div className="cta-row">
-          <a className="cta" href={profile.github} target="_blank" rel="noreferrer">
+          <a
+            className="cta"
+            href={profile.github}
+            target="_blank"
+            rel="noreferrer"
+          >
             <Github size={19} /> GitHub <ArrowUpRight size={17} />
           </a>
           <a
@@ -128,7 +135,10 @@ function Podium() {
               className="cube"
               data-rank={award.rank}
               style={
-                { "--h": award.height, "--d": `${index * 0.09}s` } as CSSProperties
+                {
+                  "--h": award.height,
+                  "--d": `${index * 0.09}s`,
+                } as CSSProperties
               }
             >
               <i />
@@ -173,11 +183,11 @@ function Work() {
   return (
     <div className="cv-work">
       <Heading lines={["Dự án đã làm", "và kết quả đo được"]} />
-      <ol>
+      <Deck as="ol" className="work-pile" label="Chọn dự án">
         {cvProjects.map((project, index) => (
           <WorkCard key={project.id} project={project} index={index} />
         ))}
-      </ol>
+      </Deck>
     </div>
   );
 }
@@ -185,7 +195,9 @@ function Work() {
 function WorkCard({ project, index }: { project: CvProject; index: number }) {
   const target = useRef<HTMLLIElement>(null);
   // Cards pile up only where a whole card fits on the screen.
-  const stacked = useSceneMotion(1000);
+  const stacked = useSceneMotion(1001);
+  // Swiped cards show the results first and keep the details folded.
+  const [unfolded, setUnfolded] = useState(false);
   const { scrollYProgress } = useScroll({
     target,
     offset: ["start end", "start 15%"],
@@ -206,11 +218,18 @@ function WorkCard({ project, index }: { project: CvProject; index: number }) {
           <p className="work-context">{project.context}</p>
           <h3>{project.name}</h3>
           <p className="work-role">{project.role}</p>
-          <ul>
+          <ul className={unfolded ? "is-unfolded" : ""}>
             {project.work.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
+          <button
+            className="work-more"
+            aria-expanded={unfolded}
+            onClick={() => setUnfolded((value) => !value)}
+          >
+            Phần việc đã làm <ChevronDown size={18} />
+          </button>
           <div className="work-foot">
             <a href={project.source} target="_blank" rel="noreferrer">
               <Github size={18} /> Mã nguồn <ArrowUpRight size={16} />
@@ -243,7 +262,11 @@ function Skills() {
           {skills.map((group) => (
             <div key={group.name}>
               <dt>{group.name}</dt>
-              <dd>{group.items}</dd>
+              <dd>
+                {group.items.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </dd>
             </div>
           ))}
         </dl>

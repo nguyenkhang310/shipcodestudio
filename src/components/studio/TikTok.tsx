@@ -12,7 +12,9 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Heading } from "@/components/show/Heading";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { BrandMark } from "./BrandMark";
+import { Deck } from "./Deck";
 import { IPhone } from "./IPhone";
 import { useSceneMotion, useScrub } from "./scene";
 const origin = "https://www.tiktok.com",
@@ -201,6 +203,8 @@ function TikTokPlayer({ id, label }: { id: string; label: string }) {
 export function TikTok() {
   const target = useRef<HTMLElement>(null);
   const live = useSceneMotion();
+  // On phones the two are swiped, and turn with the swipe instead.
+  const swiped = useMediaQuery("(max-width: 860px)");
   const { scrollYProgress } = useScroll({
     target,
     offset: ["start end", "end start"],
@@ -230,16 +234,26 @@ export function TikTok() {
         <Heading lines={["Xem ShipCODE", "trên TikTok"]}>
           <p>Video quay từ các sản phẩm ShipCODE làm ra.</p>
         </Heading>
-        <a className="cta tok-follow" href={profile} target="_blank" rel="noreferrer">
+        <a
+          className="cta tok-follow"
+          href={profile}
+          target="_blank"
+          rel="noreferrer"
+        >
           Theo dõi @shipcodestudio <ArrowUpRight size={20} />
         </a>
       </div>
-      <div className="tok-phones">
-        {pinnedTikToks.map((video, index) => (
-          <motion.div key={video.id} style={live ? poses[index] : undefined}>
-            <TikTokPlayer {...video} />
-          </motion.div>
-        ))}
+      <div className="tok-row">
+        <Deck className="tok-phones" label="Chọn video">
+          {pinnedTikToks.map((video, index) => (
+            <motion.div
+              key={video.id}
+              style={live && !swiped ? poses[index] : undefined}
+            >
+              <TikTokPlayer {...video} />
+            </motion.div>
+          ))}
+        </Deck>
       </div>
     </section>
   );
