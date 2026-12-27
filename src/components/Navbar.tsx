@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/studio/BrandMark";
 import { useActiveSection } from "@/lib/useActiveSection";
-import { useSmoothScroll } from "@/components/studio/SmoothScroll";
+import { restingTop, useTravel } from "@/lib/useTravel";
 const pageLinks = [
   { to: "/dich-vu", label: "Dịch vụ" },
   { to: "/du-an", label: "Dự án" },
@@ -16,7 +16,7 @@ export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const { pathname, hash } = useLocation();
   const activeSection = useActiveSection(pathname === "/");
-  const scroll = useSmoothScroll();
+  const travel = useTravel();
   const activeLabel = (
     {
       "trang-chu": "Trang chủ",
@@ -47,18 +47,7 @@ export const Navbar = () => {
     const target = document.getElementById(to.split("#")[1]);
     if (!target) return;
     event.preventDefault();
-    requestAnimationFrame(() => {
-      if (scroll?.current) {
-        scroll.current.resize();
-        scroll.current.scrollTo(target, { duration: 1.1 });
-      } else
-        target.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "instant"
-            : "smooth",
-        });
-    });
+    requestAnimationFrame(() => travel(restingTop(target)));
   }
   const links =
     pathname === "/"
@@ -113,7 +102,7 @@ export const Navbar = () => {
       className={`site-header ${pathname === "/" ? "is-studio" : ""} ${open ? "menu-is-open" : ""}`}
     >
       <nav className="nav-inner" aria-label="Điều hướng chính">
-        <Link to="/" className="brand" aria-label="ShipCODE — Trang chủ">
+        <Link to="/" className="brand" aria-label="ShipCODE - Trang chủ">
           <BrandMark size={56} priority decorative />
           <span className="wordmark">
             Ship<b>CODE</b>

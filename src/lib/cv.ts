@@ -12,7 +12,7 @@ export const profile = {
       value: "Đại học Công nghệ Kỹ thuật TP.HCM (HCMUTE)",
     },
     { label: "Ngành", value: "Kỹ thuật dữ liệu (Kỹ sư)" },
-    { label: "Thời gian", value: "09/2024 – 2028 (dự kiến)" },
+    { label: "Thời gian", value: "09/2024 - 2028 (dự kiến)" },
     { label: "GPA", value: "3,3 / 4,0" },
   ],
 };
@@ -45,6 +45,13 @@ export const awards: Award[] = [
     title: "Hackathon HCM-UTE 2026",
     detail: "Giải Ba với ShipCODE SENTINAL.",
     href: "https://github.com/nguyenkhang310/hackathon-ute-2026",
+    height: 0.56,
+  },
+  {
+    rank: "Ba",
+    title: "IT Hackathon 2026",
+    detail: "Giải Ba với SeamNest, Trường Đại học Quốc tế, ĐHQG-HCM.",
+    href: "https://github.com/nguyenkhang310/FinalHackathonIU",
     height: 0.56,
   },
   {
@@ -161,10 +168,10 @@ export const cvProjects: CvProject[] = [
       "Mô hình hóa nhiệt độ theo CO₂ tích lũy; làm dashboard Dash bảy trang, có kịch bản phát thải đến 2050.",
     ],
     measures: [
-      { label: "R² trên giai đoạn 2015–2024", value: "0,823", share: 0.823 },
+      { label: "R² trên giai đoạn 2015-2024", value: "0,823", share: 0.823 },
       { label: "Sai số tuyệt đối trung bình", value: "0,031°C" },
     ],
-    note: "Giai đoạn 2015–2024 không dùng để huấn luyện.",
+    note: "Giai đoạn 2015-2024 không dùng để huấn luyện.",
     stack: ["Python", "pandas", "SQLite", "Plotly Dash"],
     source: `${github}/climate-lab`,
     demo: "https://climatelab-shipcode.vercel.app/",

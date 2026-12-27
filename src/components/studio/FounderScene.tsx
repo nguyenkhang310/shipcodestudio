@@ -91,7 +91,7 @@ function Podium() {
   const seen = useInView(stage, { once: true, amount: 0.45 });
   const ranked = awards.filter((award) => award.height);
   // Second place stands left of first, as on a real podium.
-  const order = [ranked[1], ranked[0], ranked[2], ranked[3]];
+  const order = [ranked[1], ranked[0], ...ranked.slice(2)];
   return (
     <div className="cv-awards">
       <div className="cv-awards-copy">
@@ -126,6 +126,7 @@ function Podium() {
             <div
               key={award.title}
               className="cube"
+              data-rank={award.rank}
               style={
                 { "--h": award.height, "--d": `${index * 0.09}s` } as CSSProperties
               }

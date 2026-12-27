@@ -48,7 +48,7 @@ Trang mở bằng một sân khấu three.js dính vào màn hình, sau đó là
 - `timeline.ts`: độ dài từng nhịp, tính bằng số màn hình cuộn. Đổi thứ tự hay tốc độ ở đây.
 - `stage.ts`: máy quay, ánh sáng, chuyển cảnh. Tải riêng bằng `import("./stage")`, chỉ vẽ khi cảnh đang hiện.
 - `logo.ts`, `LogoLayers.tsx`: logo cắt từ `logo shipcode xóa phông.png` thành bốn lớp trong `src/assets/logo/`; mặt trước giữ nguyên điểm ảnh gốc, chỉ thêm cạnh dày. `LogoLayers` là bản CSS dùng ở cuối trang.
-- `devices.ts`: iPhone (71,5 × 149,6 mm, viền titan, Dynamic Island) và laptop. Mục `phone` trong `showcase.ts` chọn màu thanh trạng thái iOS cho từng sản phẩm.
+- `devices.ts`: iPhone (71,5 × 149,6 mm, viền titan, Dynamic Island) và laptop. Mục `phone` trong `showcase.ts` chọn màu khung máy và thanh trạng thái iOS cho từng sản phẩm.
 - `sea.ts`, `ship.ts`, `backdrop.ts`: biển, tàu, phông nền của từng sản phẩm.
 - Chữ là HTML thường, nằm trên canvas, nên vẫn đọc, chọn và tìm kiếm được.
 - Máy không có WebGL2, người dùng chọn giảm chuyển động, hoặc màn hình thấp hơn 540px sẽ thấy bản tĩnh đủ nội dung.
@@ -56,6 +56,7 @@ Trang mở bằng một sân khấu three.js dính vào màn hình, sau đó là
 ### Phần còn lại
 
 - `IPhone.tsx`: khung iPhone bằng CSS có thanh trạng thái, Dynamic Island và vạch Home; dùng cho TikTok.
+- `src/lib/useTravel.ts`: đi tới một mục khi bấm menu. Mục cách dưới 1,5 màn hình thì trượt tới; xa hơn thì chuyển cảnh bằng View Transitions, không cuộn qua các cảnh ở giữa. Trình duyệt chưa hỗ trợ thì nhảy thẳng.
 - `scene.ts`: điều kiện bật cảnh ghim (`useSceneMotion`) và `useScrub`.
 - Dùng `useScrub` thay cho `useTransform(progress, [..], [..])`. Dạng mảng khiến framer-motion chuyển opacity sang hoạt ảnh cuộn gốc của trình duyệt, và phần tử hiện lại sai khi dải không phủ từ 0 đến 1.
 - `Motion.tsx`: `Reveal` chạy một lần khi vào màn hình, `Rise` bám theo vị trí cuộn.
@@ -89,7 +90,7 @@ Video `1K04P7M1F_6MDU2G.mov` dùng cho dự án HCMUTE.SHIPCODE trong danh mục
 
 Video R Shiny `6B3B9565-5F62-48A5-9193-9CF39112D5B6.mov` có bản đầy đủ (`property-demo.mp4`) mở trong chi tiết repository bất động sản. Phần Founder không chứa video.
 
-Video màn hình của SellerPilot, SENTINAL, SeamNest và SmartLens lấy từ slide của từng sản phẩm. Repository SmartLens để riêng tư nên website chỉ dẫn tới slide.
+Ba ảnh màn hình SellerPilot và video màn hình của SENTINAL, SeamNest, SmartLens lấy từ slide của từng sản phẩm. SellerPilot dùng iPhone khung đen và cách xếp ba máy như trong slide. Repository SmartLens để riêng tư nên website chỉ dẫn tới slide.
 
 `public/og-image.jpg` là ảnh hiện khi chia sẻ link. Chụp lại ảnh này khi đổi phần mở đầu.
 

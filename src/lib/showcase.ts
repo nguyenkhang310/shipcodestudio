@@ -9,10 +9,15 @@ export interface ShowcaseItem {
   note: string;
   deck: string;
   source?: string;
-  /** Clips or pictures on the devices: laptop then phone, or three phones. */
+  /** Clips or pictures: laptop then phone, or middle, left and right phone. */
   screens: string[];
   /** How iOS looks around the app: colour of its status bar, and fixes. */
-  phone: { ink: "light" | "dark"; statusBar?: boolean; recording?: boolean };
+  phone: {
+    ink: "light" | "dark";
+    black?: boolean;
+    statusBar?: boolean;
+    recording?: boolean;
+  };
   /** Picture used where the 3D stage does not run. */
   still: string;
 }
@@ -34,11 +39,11 @@ export const showcase: ShowcaseItem[] = [
     deck: "https://sellerpilot-shipcode.vercel.app/",
     source: `${github}/shipcode-sellerpilot`,
     screens: [
-      `${clips}/sellerpilot-1.mp4`,
-      `${clips}/sellerpilot-2.mp4`,
-      `${clips}/sellerpilot-3.mp4`,
+      `${clips}/sellerpilot-tro-ly.webp`,
+      `${clips}/sellerpilot-quan-ly.webp`,
+      `${clips}/sellerpilot-dang-ban.webp`,
     ],
-    phone: { ink: "light", recording: true },
+    phone: { ink: "light", black: true },
     still: "/projects/sellerpilot.jpg",
   },
   {
@@ -64,9 +69,9 @@ export const showcase: ShowcaseItem[] = [
     text: "Xếp rập kín khổ vải, chia bàn cắt và theo dõi tổ cắt trên web lẫn điện thoại, kèm mô phỏng bàn cắt 3D.",
     figures: [
       { value: "89,50%", label: "vải được dùng, trung bình 33 lượt đo" },
-      { value: "C++17", label: "bộ máy xếp rập" },
+      { value: "Giải Ba", label: "IT Hackathon 2026" },
     ],
-    note: "Dự án nhóm, dự thi chung kết IT Hackathon 2026.",
+    note: "Dự án nhóm, dự thi tại Trường Đại học Quốc tế, ĐHQG-HCM.",
     deck: "https://seamnest-shipcode.vercel.app/",
     source: `${github}/FinalHackathonIU`,
     screens: [`${clips}/seamnest-web.mp4`, `${clips}/seamnest-app.mp4`],

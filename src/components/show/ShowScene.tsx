@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useMotionValueEvent, useScroll } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useSceneMotion } from "@/components/studio/scene";
-import { useSmoothScroll } from "@/components/studio/SmoothScroll";
+import { useTravel } from "@/lib/useTravel";
 import { showcase, type ShowcaseItem } from "@/lib/showcase";
 import { steps } from "@/lib/studio";
 import { Lines } from "./Lines";
@@ -119,7 +119,7 @@ function LiveShow({ onFail }: { onFail: () => void }) {
   const stage = useRef<Stage | null>(null);
   const fail = useRef(onFail);
   fail.current = onFail;
-  const scroll = useSmoothScroll();
+  const travel = useTravel();
   const [ready, setReady] = useState(false);
   const [waited, setWaited] = useState(false);
   const { scrollYProgress } = useScroll({
@@ -225,8 +225,7 @@ function LiveShow({ onFail }: { onFail: () => void }) {
       element.getBoundingClientRect().top +
       scrollY +
       (productAt(index) / LENGTH) * room;
-    if (scroll?.current) scroll.current.scrollTo(top, { duration: 1.4 });
-    else window.scrollTo({ top, behavior: "smooth" });
+    travel(top);
   }
 
   const on = (kind: Beat["kind"], index = 0) =>

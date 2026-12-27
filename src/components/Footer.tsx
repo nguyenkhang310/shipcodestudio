@@ -42,7 +42,7 @@ export const Footer = () => (
       <div className="studio-footer-bottom">
         <span>© {new Date().getFullYear()} ShipCODE Studio</span>
         <a href={founder.github} target="_blank" rel="noreferrer">
-          Founder — Nguyên Khang ↗
+          Founder - Nguyên Khang ↗
         </a>
         <span>Code. Build. Ship.</span>
       </div>

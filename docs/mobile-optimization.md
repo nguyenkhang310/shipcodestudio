@@ -21,7 +21,7 @@ The transparent source logo is preserved. The header uses responsive WebP varian
 | --- | ---: | ---: |
 | Header logo | 142.9 KB | 4.8 / 13 KB at typical phone pixel densities |
 
-The opening no longer plays a full-screen video. The nine clips on the device screens total 2.8 MB, in H.264 fast-start MP4 without audio.
+The opening no longer plays a full-screen video. The device screens use six clips, 1.9 MB in total, in H.264 fast-start MP4 without audio, and three WebP pictures of 174 kB. Phones fetch the later products only while scrolling towards them.
 
 ## Verification
 
@@ -30,6 +30,7 @@ Checked on 2026-12-28 in desktop Chrome, using its phone emulation for the small
 - Sizes: 320×640, 360×740, 375×553, 390×664, 430×932, 768×1024, 844×390, 1024×768, 1280×720, 1920×1080 and 2560×1300. No horizontal overflow; text rests clear of the product switcher.
 - Widths from 320 to 1500px on the home page, and 560 to 1001px on eight inner pages: no horizontal overflow.
 - Header links, deep links and links from inner pages land on the right section. The menu, product switcher, project list, project dialogs and form validation work without page errors.
+- A header link to a far section arrives within about 60 ms and blends in over 0.42 s; before, every link scrolled for 1.3 s.
 - Reduced motion and missing WebGL show the still version.
 - Frame time while scrolling the whole page, 95th percentile: about 12 ms on desktop, on desktop with the CPU slowed four times, and on an emulated phone with the same slowdown. No frame took longer than 34 ms.
 - Real TikTok playback and the sound button work on shipcodestudio.vercel.app, on desktop and phone sizes. From localhost TikTok may refuse the player; the retry button then appears.

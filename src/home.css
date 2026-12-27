@@ -726,7 +726,7 @@
 .podium > div {
   display: flex;
   align-items: end;
-  gap: clamp(20px, 2.6vw, 44px);
+  gap: clamp(14px, 2.2vw, 40px);
   height: clamp(440px, 74svh, 720px);
   /* The feet stay below the edge, so the tilt never lifts a bar off it. */
   margin-bottom: -80px;
@@ -748,13 +748,13 @@
 .podium.is-on .cube {
   transform: none;
 }
-.cube:nth-child(2) {
+.cube[data-rank="Nhất"] {
   --face: #e6ac2f;
 }
-.cube:nth-child(3) {
+.cube[data-rank="Ba"] {
   --face: #b9764a;
 }
-.cube:nth-child(4) {
+.cube[data-rank^="Top"] {
   --face: #2c528f;
 }
 /* Top and right side of the bar */
@@ -779,15 +779,14 @@
   inset: 16px 0 auto;
   color: #fff;
   font-family: var(--display);
-  font-size: clamp(24px, 2.6vw, 48px);
+  font-size: clamp(19px, 2.2vw, 44px);
   font-style: italic;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.04em;
   text-align: center;
 }
-.cube:nth-child(1) strong,
-.cube:nth-child(2) strong {
+.cube:is([data-rank="Nhất"], [data-rank="Nhì"]) strong {
   color: var(--navy);
 }
 

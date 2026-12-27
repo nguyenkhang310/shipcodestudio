@@ -116,7 +116,7 @@ const display = () =>
         if(v.y<foot) q.x=.03;
         // Paint over the island and red dot that iOS records.
         if(cover>.5&&q.y>.934&&q.x>.24&&q.x<.76) q.x=.235;
-        gl_FragColor=vec4(texture2D(map,q).rgb+g*.09,1.);
+        gl_FragColor=vec4(texture2D(map,q,-.6).rgb+g*.05,1.);
       }`,
   });
 
@@ -305,6 +305,8 @@ export interface PhoneLook {
   statusBar?: boolean;
   /** The clip still shows the red recording dot next to the island. */
   recording?: boolean;
+  /** Black titanium instead of the natural colour. */
+  black?: boolean;
 }
 
 export interface Phone extends Device {
@@ -456,6 +458,9 @@ export function phone(lights: Texture): Phone {
   return {
     ...device(model, face),
     style: (look) => {
+      titanium.color.set(look.black ? "#3b3c40" : "#c4bdb2");
+      antenna.color.set(look.black ? "#2b2c2f" : "#8d877e");
+      matte.color.set(look.black ? "#2d2e31" : "#b9b3a9");
       const color = look.ink === "light" ? "#ffffff" : "#000000";
       ink.color.set(color);
       line.color.set(color);

@@ -61,10 +61,10 @@ export const projects: Project[] = [
     image: "/projects/seamnest.jpg",
     imageKind: "actual",
     video: "/media/seamnest-demo.mp4",
-    note: "Dự án nhóm, dự thi Vòng Chung kết IT Hackathon 2026. Video mô phỏng 3D lấy từ slide của nhóm. Hiệu suất đo trên 11 tệp × 3 chế độ, ghi trong repository.",
+    note: "Dự án nhóm, dự thi Vòng Chung kết IT Hackathon 2026 của Trường Đại học Quốc tế, ĐHQG-HCM. Video mô phỏng 3D lấy từ slide của nhóm. Hiệu suất đo trên 11 tệp × 3 chế độ, ghi trong repository.",
     demo: "https://seamnest-shipcode.vercel.app/",
     demoLabel: "Xem slide giới thiệu",
-    result: "Hiệu suất sử dụng vải trung bình 89,50% qua 33 lượt đo",
+    result: "Giải Ba IT Hackathon 2026, dùng trung bình 89,50% vải qua 33 lượt đo",
     featured: true,
   },
   {

@@ -207,8 +207,8 @@ export default function ContactPage() {
                     <select id="budget" name="budget" defaultValue="">
                       <option value="">Chưa xác định</option>
                       <option>Dưới 3 triệu</option>
-                      <option>3 – 6 triệu</option>
-                      <option>6 – 10 triệu</option>
+                      <option>3 - 6 triệu</option>
+                      <option>6 - 10 triệu</option>
                       <option>Trên 10 triệu</option>
                     </select>
                   </div>

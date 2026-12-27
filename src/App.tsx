@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -8,19 +8,45 @@ import { Layout } from "@/components/Layout";
 
 const queryClient = new QueryClient();
 
-const Home = lazy(() => import("./pages/Home"));
-const ServicesPage = lazy(() => import("./pages/ServicesPage"));
-const ProcessPage = lazy(() => import("./pages/ProcessPage"));
-const PricingPage = lazy(() => import("./pages/PricingPage"));
-const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
-const TechPage = lazy(() => import("./pages/TechPage"));
-const BlogPage = lazy(() => import("./pages/BlogPage"));
-const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
-const FAQPage = lazy(() => import("./pages/FAQPage"));
-const ContactPage = lazy(() => import("./pages/ContactPage"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const pages = {
+  Home: () => import("./pages/Home"),
+  ServicesPage: () => import("./pages/ServicesPage"),
+  ProcessPage: () => import("./pages/ProcessPage"),
+  PricingPage: () => import("./pages/PricingPage"),
+  PortfolioPage: () => import("./pages/PortfolioPage"),
+  TechPage: () => import("./pages/TechPage"),
+  BlogPage: () => import("./pages/BlogPage"),
+  BlogPostPage: () => import("./pages/BlogPostPage"),
+  FAQPage: () => import("./pages/FAQPage"),
+  ContactPage: () => import("./pages/ContactPage"),
+  NotFound: () => import("./pages/NotFound"),
+};
+const Home = lazy(pages.Home);
+const ServicesPage = lazy(pages.ServicesPage);
+const ProcessPage = lazy(pages.ProcessPage);
+const PricingPage = lazy(pages.PricingPage);
+const PortfolioPage = lazy(pages.PortfolioPage);
+const TechPage = lazy(pages.TechPage);
+const BlogPage = lazy(pages.BlogPage);
+const BlogPostPage = lazy(pages.BlogPostPage);
+const FAQPage = lazy(pages.FAQPage);
+const ContactPage = lazy(pages.ContactPage);
+const NotFound = lazy(pages.NotFound);
 
-const App = () => (
+/** Fetches the other pages once the first one has settled, so links open at once. */
+function usePagesInAdvance() {
+  useEffect(() => {
+    const timer = setTimeout(
+      () => Object.values(pages).forEach((load) => load().catch(() => {})),
+      3500,
+    );
+    return () => clearTimeout(timer);
+  }, []);
+}
+
+const App = () => {
+  usePagesInAdvance();
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -44,6 +70,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

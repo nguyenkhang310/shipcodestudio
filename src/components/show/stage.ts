@@ -117,9 +117,9 @@ interface Pose {
   rz: number;
 }
 const TRIO: Pose[] = [
-  { x: 0, y: 0.4, z: 5, ry: -0.3, rz: 0.02 },
-  { x: -9.4, y: -1.5, z: -3, ry: 0.42, rz: 0.1 },
-  { x: 9.6, y: 1.3, z: -4, ry: -0.62, rz: -0.08 },
+  { x: 0, y: 0.5, z: 6, ry: 0, rz: 0 },
+  { x: -11.4, y: -0.5, z: -5, ry: 0.36, rz: 0 },
+  { x: 11.4, y: -0.5, z: -5, ry: -0.36, rz: 0 },
 ];
 
 export async function createStage({
@@ -465,16 +465,20 @@ export async function createStage({
         const t = part(enter, i * 0.14, 0.72 + i * 0.14);
         const e = punch(t);
         const side = i === 1 ? -1 : 1;
+        // The group stands right of the camera. Undo that perspective, so the
+        // three phones look even, as if seen from straight ahead.
+        const depth = 1 - (unit * pose.z) / 100;
+        const even = ((cx + unit * pose.x) * depth - cx) / unit;
         item.model.visible = t > 0;
-        item.model.scale.setScalar(1.28);
+        item.model.scale.setScalar(1.42);
         item.model.position.set(
-          pose.x * lerp(0.2, 1, e) + (1 - out(t)) * slide + leave * side * 5,
+          even * lerp(0.2, 1, e) + (1 - out(t)) * slide + leave * side * 5,
           pose.y - (1 - out(t)) * rise + bob(i * 2) + leave * far * (1.2 + i * 0.2),
           pose.z + (1 - t) * 24,
         );
         item.model.rotation.set(
           (1 - out(t)) * 1.1,
-          pose.ry + (1 - out(t)) * side * Math.PI * 2 + drift * 0.55 + leave * side * 2.4,
+          pose.ry - Math.atan(cx / 100) + (1 - out(t)) * side * Math.PI * 2 + drift * 0.4 + leave * side * 2.4,
           pose.rz,
         );
         item.show(picture(0, i));
@@ -595,10 +599,18 @@ export async function createStage({
     })(),
   ]);
   onReady();
+  // Clips are ready before someone cuts straight to a product. Phones fetch
+  // only the first product early; the rest follow while scrolling.
+  const early = setTimeout(
+    () => showcase.forEach((_, index) => (index && touch) || prepare(index)),
+    1200,
+  );
 
   return {
     setPosition: (value) => {
       wanted = value;
+      // A cut to another place must not replay everything between.
+      if (Math.abs(wanted - position) > 1.5) position = wanted;
     },
     setPointer: (x, y) => {
       pointer.toX = x;
@@ -623,6 +635,7 @@ export async function createStage({
     },
     dispose: () => {
       running = false;
+      clearTimeout(early);
       cancelAnimationFrame(frame);
       canvas.removeEventListener("webglcontextlost", lost);
       films.forEach(({ video, texture }) => {
