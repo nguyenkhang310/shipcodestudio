@@ -355,11 +355,11 @@ export const projects: Project[] = [
   },
   {
     id: "studio",
-    name: "ShipCode Studio",
+    name: "ShipCODE Studio",
     category: "Website giới thiệu · Portfolio",
     type: "web",
     description:
-      "Website giới thiệu dịch vụ, video sản phẩm, dự án mã nguồn và thông tin Founder ShipCode.",
+      "Website giới thiệu dịch vụ, video sản phẩm, dự án mã nguồn và thông tin Founder ShipCODE.",
     repo: "shipcodestudio",
     stack: ["React", "TypeScript", "Vite"],
     visual: "studio",
@@ -367,7 +367,7 @@ export const projects: Project[] = [
     image: "/projects/shipcode-studio.jpg",
     imageKind: "capture",
     video: "",
-    note: "Ảnh chụp phiên bản website ShipCode đang phát triển.",
+    note: "Ảnh chụp phiên bản website ShipCODE đang phát triển.",
     demo: "https://shipcodestudio.vercel.app",
   },
   {
@@ -384,7 +384,7 @@ export const projects: Project[] = [
     image: "/projects/rea-analysis.webp",
     imageKind: "actual",
     video: "",
-    note: "Repository fork, không phải sản phẩm gốc của ShipCode. Ảnh minh họa phân tích lấy từ tài liệu của repository.",
+    note: "Repository fork, không phải sản phẩm gốc của ShipCODE. Ảnh minh họa phân tích lấy từ tài liệu của repository.",
     demo: "https://rea.tools",
     fork: true,
   },

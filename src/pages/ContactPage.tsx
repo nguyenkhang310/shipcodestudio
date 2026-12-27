@@ -31,8 +31,8 @@ export default function ContactPage() {
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `[ShipCode] Yêu cầu dự án từ ${value("name")}`,
-          from_name: "ShipCode Studio",
+          subject: `[ShipCODE] Yêu cầu dự án từ ${value("name")}`,
+          from_name: "ShipCODE Studio",
           name: value("name"),
           phone: value("phone"),
           email: value("email"),
@@ -67,7 +67,7 @@ export default function ContactPage() {
           <>
             Liên hệ
             <br />
-            <span className="text-gradient">ShipCode</span>
+            <span className="text-gradient">ShipCODE</span>
           </>
         }
         description="Gửi yêu cầu hoặc liên hệ trực tiếp với Nguyên Khang."
@@ -77,7 +77,7 @@ export default function ContactPage() {
           <p>
             Trao đổi trực tiếp hoặc để lại yêu cầu.
             <br />
-            ShipCode sẽ liên hệ để hiểu rõ hơn về dự án của bạn.
+            ShipCODE sẽ liên hệ để hiểu rõ hơn về dự án của bạn.
           </p>
           {[
             {
@@ -126,7 +126,7 @@ export default function ContactPage() {
                 <CheckCircle2 size={48} strokeWidth={1.3} />
                 <h2>Đã nhận yêu cầu</h2>
                 <p>
-                  Cảm ơn bạn đã chia sẻ. ShipCode sẽ liên hệ qua thông tin bạn
+                  Cảm ơn bạn đã chia sẻ. ShipCODE sẽ liên hệ qua thông tin bạn
                   để lại để cùng trao đổi bước tiếp theo.
                 </p>
                 <button
@@ -258,7 +258,7 @@ export default function ContactPage() {
                   )}
                 </button>
                 <p className="form-disclosure">
-                  Thông tin được gửi qua Web3Forms đến ShipCode để phản hồi yêu
+                  Thông tin được gửi qua Web3Forms đến ShipCODE để phản hồi yêu
                   cầu của bạn.
                 </p>
               </>

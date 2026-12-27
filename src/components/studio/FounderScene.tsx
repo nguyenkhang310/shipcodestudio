@@ -5,7 +5,7 @@ import { founder, founderAwards, founderCertificates } from "@/lib/studio";
 import { Reveal } from "./Motion";
 import { useSceneMotion, useScrub } from "./scene";
 
-/** The name closes in from both sides behind the portrait, then parts again. */
+/** Light comes up on the portrait while the name closes in, like a film poster. */
 export function FounderScene() {
   const pinned = useSceneMotion();
   const track = useRef<HTMLDivElement>(null);
@@ -24,9 +24,12 @@ export function FounderScene() {
     `${(1 - a) * 60 + l * 3}%`,
   );
   const scale = useTransform([arriving, leaving], ([a, l]: number[]) =>
-    0.62 + a * 0.38 + l * 0.1,
+    1.28 - a * 0.2 - l * 0.08,
   );
-  const portraitY = useScrub(arriving, [0, 1], ["45%", "0%"]);
+  const light = useScrub(arriving, [0.45, 1], [0, 1]);
+  const beam = useTransform([arriving, leaving], ([a, l]: number[]) =>
+    (1 - a) * -26 + l * 9,
+  );
   return (
     <>
       <div
@@ -34,6 +37,25 @@ export function FounderScene() {
         className={pinned ? "cine-founder-track" : "cine-founder-still"}
       >
         <div className="cine-founder-stage">
+          <motion.div
+            className="cine-portrait"
+            style={pinned ? { opacity: light } : undefined}
+          >
+            <motion.img
+              src={founder.avatar}
+              alt="Nguyên Khang, Founder ShipCODE"
+              width={460}
+              height={460}
+              loading="lazy"
+              style={pinned ? { scale } : undefined}
+            />
+          </motion.div>
+          {pinned && (
+            <motion.div
+              className="cine-spotlight"
+              style={{ opacity: light, rotate: beam }}
+            />
+          )}
           <h2>
             <motion.span style={pinned ? { x: first } : undefined}>
               Nguyên
@@ -42,14 +64,6 @@ export function FounderScene() {
               Khang
             </motion.span>
           </h2>
-          <motion.img
-            src={founder.avatar}
-            alt="Nguyên Khang, Founder ShipCode"
-            width={460}
-            height={460}
-            loading="lazy"
-            style={pinned ? { scale, y: portraitY } : undefined}
-          />
           <p>{founder.role}</p>
         </div>
       </div>

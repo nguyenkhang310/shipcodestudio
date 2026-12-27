@@ -1,6 +1,6 @@
-# ShipCode Studio
+# ShipCODE Studio
 
-Website tiếng Việt của ShipCode, dùng React, TypeScript và Vite.
+Website tiếng Việt của ShipCODE, dùng React, TypeScript và Vite.
 
 ## Chạy tại máy
 
@@ -31,15 +31,17 @@ Mỗi cảnh là một khối cao, bên trong có khung `.cine-pin` dính vào m
 
 | Thứ tự | Component | Khi cuộn |
 | --- | --- | --- |
-| 1 | `HeroScene.tsx` | Video toàn màn hình lùi dần, hiện ra là màn hình laptop |
-| 2 | `Statement.tsx` | Đoạn văn sáng lên từng chữ |
-| 3 | `ProjectTheatre.tsx` | Bảy dự án lần lượt lên màn chiếu, ánh sáng nền đổi theo ảnh |
-| 4 | `FigureFlight.tsx` | Số liệu bay từ xa lại gần rồi vượt qua người xem |
-| 5 | `ServiceReel.tsx` | Thẻ dịch vụ chạy ngang; điện thoại thì vuốt ngang |
+| 1 | `HeroScene.tsx` | Hai dải đen mở ra như phim (một lần mỗi lượt xem), rồi video lùi dần thành màn hình laptop |
+| 2 | `Statement.tsx` | Bụi sáng tụ thành thiên hà, khung lập phương, điện thoại và `</>` theo bốn bước làm việc |
+| 3 | `ProjectTheatre.tsx` | Bảy màn hình treo thành vòng cung 3D, xoay lần lượt ra trước mặt |
+| 4 | `FigureFlight.tsx` | Bụi tụ thành từng con số, rồi vỡ ra bay qua người xem |
+| 5 | `ServiceReel.tsx` | Thẻ dịch vụ chạy ngang trên cùng vòng cung; điện thoại thì vuốt ngang |
 | 6 | `PricingOptions.tsx` | Ba thẻ giá trồi lên lệch nhịp, dùng chung với `/bang-gia` |
-| 7 | `FounderScene.tsx` | Hai nửa tên khép lại sau chân dung, rồi tới giải thưởng |
-| 8 | `FinaleScene.tsx` | Dấu chấm của "shipcode." nở thành màn hình liên hệ |
+| 7 | `FounderScene.tsx` | Đèn rọi sáng dần chân dung, hai nửa tên khép lại như áp phích phim, rồi tới giải thưởng |
+| 8 | `FinaleScene.tsx` | Bụi tụ thành chữ ShipCODE, máy quay bay xuyên qua chữ O vào màn hình liên hệ |
 
+- `src/components/studio/dust.ts`: bụi sáng vẽ bằng WebGL thuần (không thêm thư viện) và các hình bụi có thể tụ thành. `DustField.tsx` đặt bụi vào cảnh, chuẩn bị lúc trang rảnh và chỉ vẽ khi cảnh đang hiện. Máy không có WebGL vẫn đọc đủ chữ.
+- `FilmGrain.tsx`: lớp hạt phim mỏng phủ trang chủ.
 - `src/components/studio/scene.ts`: điều kiện bật cảnh ghim, `dwell` (giữ mỗi mục đứng yên một nhịp) và `useScrub`.
 - Dùng `useScrub` thay cho `useTransform(progress, [..], [..])`. Dạng mảng khiến framer-motion chuyển opacity sang hoạt ảnh cuộn gốc của trình duyệt, và phần tử hiện lại sai khi dải không phủ từ 0 đến 1.
 - `Motion.tsx`: `Reveal` chạy một lần khi vào màn hình, `Rise` và `SceneTitle` bám theo vị trí cuộn.

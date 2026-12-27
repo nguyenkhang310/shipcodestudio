@@ -16,7 +16,7 @@ export function BrandMark({
       sizes={`${size}px`}
       width={size}
       height={size}
-      alt={decorative ? "" : "Logo ShipCode"}
+      alt={decorative ? "" : "Logo ShipCODE"}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"

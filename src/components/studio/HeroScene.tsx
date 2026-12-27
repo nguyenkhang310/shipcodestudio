@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   AnimatePresence,
   motion,
@@ -8,6 +15,7 @@ import {
   useReducedMotion,
   useScroll,
   useTransform,
+  type MotionValue,
 } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -85,10 +93,30 @@ function Reel({ active, playing }: { active: number; playing: boolean }) {
   );
 }
 
+/** The opening plays once per visit, not every time the home page is opened. */
+let opened = false;
+
+/** The black bars of a wide film part, and light runs along the lens. */
+function Opening() {
+  return (
+    <div className="cine-opening" aria-hidden="true">
+      <i />
+      <i />
+      <b />
+    </div>
+  );
+}
+
 function HeroCopy() {
   return (
     <>
-      <h1>Thiết kế & lập trình phần mềm</h1>
+      <h1>
+        {"Thiết kế & lập trình phần mềm".split(" ").map((word, index) => (
+          <Fragment key={index}>
+            <span style={{ "--order": index } as CSSProperties}>{word}</span>{" "}
+          </Fragment>
+        ))}
+      </h1>
       <p>Website, ứng dụng di động, AI và IoT.</p>
       <div className="cine-actions">
         <Link className="cine-button" to="/lien-he">
@@ -112,6 +140,10 @@ export function HeroScene() {
   const inView = useInView(section);
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
+  const [opening] = useState(() => !opened && !reduced);
+  useEffect(() => {
+    opened = true;
+  }, []);
   useEffect(() => {
     if (reduced || !inView) return;
     const timer = window.setTimeout(
@@ -143,7 +175,11 @@ export function HeroScene() {
     </div>
   );
   return (
-    <section ref={section} className="cine-hero" aria-label="Giới thiệu">
+    <section
+      ref={section}
+      className={opening ? "cine-hero is-opening" : "cine-hero"}
+      aria-label="Giới thiệu"
+    >
       {pinned ? (
         <PulledBack reel={reel} caption={caption} />
       ) : (
@@ -156,7 +192,30 @@ export function HeroScene() {
           {caption}
         </div>
       )}
+      {opening && <Opening />}
     </section>
+  );
+}
+
+const secondLine = "Từ ý tưởng đến sản phẩm.".split(" ");
+
+/** Drifts in from its own side, so the line closes up like a film title. */
+function GatheringWord({
+  children,
+  progress,
+  side,
+}: {
+  children: string;
+  progress: MotionValue<number>;
+  side: number;
+}) {
+  const late = Math.abs(side) * 0.025;
+  const opacity = useScrub(progress, [0.44 + late, 0.66 + late], [0, 1]);
+  const x = useScrub(progress, [0.42, 0.78], [`${side * 0.55}em`, "0em"]);
+  return (
+    <>
+      <motion.span style={{ opacity, x }}>{children}</motion.span>{" "}
+    </>
   );
 }
 
@@ -201,26 +260,39 @@ function PulledBack({
   const copyOpacity = useScrub(scrollYProgress, [0.02, 0.2], [1, 0]);
   const copyY = useScrub(scrollYProgress, [0, 0.24], [0, -120]);
   const scrim = useScrub(scrollYProgress, [0.06, 0.32], [1, 0]);
-  const titleOpacity = useScrub(scrollYProgress, [0.46, 0.68], [0, 1]);
-  const titleY = useScrub(scrollYProgress, [0.46, 0.72], [60, 0]);
-  const titleScale = useScrub(scrollYProgress, [0.46, 0.72], [1.18, 1]);
+  // The camera dips while it moves back, then levels out.
+  const rotateX = useTransform(pull, (t) => Math.sin(t * Math.PI) * 17);
+  const rotateZ = useTransform(pull, (t) => Math.sin(t * Math.PI) * -2.6);
+  const beam = useScrub(scrollYProgress, [0.5, 0.74], [0, 1]);
+  const flare = useScrub(scrollYProgress, [0.5, 0.66, 0.92], [0, 1, 0.22]);
+  const flareWidth = useScrub(scrollYProgress, [0.5, 0.72], [0.15, 1]);
   useMotionValueEvent(scrollYProgress, "change", (value) => {
     if (copy.current) copy.current.inert = value > 0.17;
   });
   return (
     <div ref={track} className="cine-hero-track">
       <div ref={pin} className="cine-pin">
-        <motion.div className="cine-laptop" style={{ scale, y }}>
+        <motion.div className="cine-beam" style={{ opacity: beam }} />
+        <motion.div className="cine-laptop" style={{ scale, y, rotateX, rotateZ }}>
           {reel}
           <motion.div className="cine-hero-scrim" style={{ opacity: scrim }} />
           <div className="cine-laptop-base" />
+          <motion.div
+            className="cine-flare"
+            style={{ opacity: flare, scaleX: flareWidth }}
+          />
         </motion.div>
-        <motion.p
-          className="cine-hero-second"
-          style={{ opacity: titleOpacity, y: titleY, scale: titleScale }}
-        >
-          Từ ý tưởng đến sản phẩm.
-        </motion.p>
+        <p className="cine-hero-second">
+          {secondLine.map((word, index) => (
+            <GatheringWord
+              key={word}
+              progress={scrollYProgress}
+              side={index - (secondLine.length - 1) / 2}
+            >
+              {word}
+            </GatheringWord>
+          ))}
+        </p>
         <motion.div
           ref={copy}
           className="cine-hero-copy"

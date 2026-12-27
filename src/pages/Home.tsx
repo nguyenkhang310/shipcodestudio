@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { FigureFlight } from "@/components/studio/FigureFlight";
 import { FinaleScene } from "@/components/studio/FinaleScene";
+import { FilmGrain } from "@/components/studio/FilmGrain";
 import { FounderScene } from "@/components/studio/FounderScene";
 import { HeroScene } from "@/components/studio/HeroScene";
 import { SceneTitle } from "@/components/studio/Motion";
@@ -15,8 +16,9 @@ import { founder } from "@/lib/studio";
 export default function Home() {
   return (
     <main id="main-content" className="cinema">
+      <FilmGrain />
       <HeroScene />
-      <Statement text="Bạn mang đến ý tưởng, đề cương hoặc một bài toán cần giải. ShipCode chốt phạm vi trước khi làm, gửi bản chạy thử theo từng mốc để bạn góp ý, rồi bàn giao mã nguồn kèm hướng dẫn cài đặt." />
+      <Statement />
       <section id="du-an" className="cine-projects">
         <div className="cine-container">
           <SceneTitle title="Dự án & mã nguồn">
@@ -43,7 +45,7 @@ export default function Home() {
         <div className="cine-container">
           <SceneTitle title="Chi phí thực hiện">
             <p>
-              Gửi mô tả hoặc đề cương đang có. ShipCode sẽ xem yêu cầu, trao đổi
+              Gửi mô tả hoặc đề cương đang có. ShipCODE sẽ xem yêu cầu, trao đổi
               phần cần làm và gửi báo giá trước khi bắt đầu.
             </p>
           </SceneTitle>

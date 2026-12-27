@@ -76,7 +76,7 @@ export const Layout = () => {
       "/faq": "Câu hỏi thường gặp",
       "/lien-he": "Liên hệ",
     };
-    document.title = `ShipCode — ${titles[pathname] || (pathname.startsWith("/blog/") ? "Góc chia sẻ" : "Không tìm thấy trang")}`;
+    document.title = `ShipCODE — ${titles[pathname] || (pathname.startsWith("/blog/") ? "Góc chia sẻ" : "Không tìm thấy trang")}`;
   }, [pathname]);
   return (
     <MotionConfig reducedMotion="user">

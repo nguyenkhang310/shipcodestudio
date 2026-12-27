@@ -113,10 +113,10 @@ export const Navbar = () => {
       className={`site-header ${pathname === "/" ? "is-studio" : ""} ${open ? "menu-is-open" : ""}`}
     >
       <nav className="nav-inner" aria-label="Điều hướng chính">
-        <Link to="/" className="brand" aria-label="ShipCode — Trang chủ">
+        <Link to="/" className="brand" aria-label="ShipCODE — Trang chủ">
           <BrandMark size={40} priority decorative />
           <span>
-            shipcode<span className="brand-period">.</span>
+            ShipCODE
           </span>
         </Link>
         <div className="desktop-nav">
@@ -174,7 +174,7 @@ export const Navbar = () => {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25 }}
           >
-            <span className="eyebrow">KHÁM PHÁ SHIPCODE</span>
+            <span className="eyebrow">Khám phá ShipCODE</span>
             {[
               ...links,
               { to: "/cong-nghe", label: "Công nghệ" },

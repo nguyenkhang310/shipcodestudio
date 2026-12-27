@@ -58,7 +58,7 @@ export const services = [
 ];
 export const founder = {
   name: "Nguyên Khang",
-  role: "Founder · ShipCode",
+  role: "Founder · ShipCODE",
   expertise: "Kỹ thuật dữ liệu · Phát triển phần mềm · AI",
   github: "https://github.com/nguyenkhang310",
   avatar: "/projects/founder.png",
@@ -202,7 +202,7 @@ export const faqs = [
   },
   {
     q: "Có bàn giao mã nguồn và hướng dẫn không?",
-    a: "Có. Phần bàn giao gồm mã nguồn dự án, hướng dẫn cài đặt và tài liệu đã thống nhất. ShipCode hỗ trợ giải thích cấu trúc để bạn hiểu cách hệ thống hoạt động.",
+    a: "Có. Phần bàn giao gồm mã nguồn dự án, hướng dẫn cài đặt và tài liệu đã thống nhất. ShipCODE hỗ trợ giải thích cấu trúc để bạn hiểu cách hệ thống hoạt động.",
   },
   {
     q: "Nếu cần chỉnh sửa sau khi bàn giao thì sao?",
@@ -210,6 +210,6 @@ export const faqs = [
   },
   {
     q: "Có thể làm việc từ xa không?",
-    a: "Có. Bạn có thể trao đổi với ShipCode qua Zalo, email hoặc cuộc gọi. Các bản demo, tài liệu và mã nguồn được chia sẻ trực tuyến theo từng giai đoạn.",
+    a: "Có. Bạn có thể trao đổi với ShipCODE qua Zalo, email hoặc cuộc gọi. Các bản demo, tài liệu và mã nguồn được chia sẻ trực tuyến theo từng giai đoạn.",
   },
 ];

@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import {
   motion,
+  useMotionValue,
   useScroll,
+  useTransform,
   type MotionValue,
 } from "framer-motion";
 import { services } from "@/lib/studio";
-import { useMeasure, useSceneMotion, useScrub } from "./scene";
+import { clamp, useMeasure, useSceneMotion, useScrub } from "./scene";
 
 const images: Record<string, { src: string; alt: string }> = {
   web: { src: "/projects/climate-lab.jpg", alt: "Dashboard Climate Lab" },
@@ -110,8 +112,20 @@ function ServiceCard({
   onFocus?: (event: FocusEvent) => void;
 }) {
   const image = images[service.id];
+  const still = useMotionValue(0);
+  const center = 0.05 + (0.9 * index) / (services.length - 1);
+  // Negative while the card is still on the right.
+  const turn = useTransform(progress ?? still, (value) =>
+    progress ? clamp((value - center) * 3.4, -1, 1) : 0,
+  );
+  const rotateY = useTransform(turn, (value) => value * 26);
+  const z = useTransform(turn, (value) => Math.abs(value) * -170);
   return (
-    <article className="cine-service" onFocus={onFocus}>
+    <motion.article
+      className="cine-service"
+      onFocus={onFocus}
+      style={progress ? { rotateY, z } : undefined}
+    >
       <div className="cine-service-copy">
         <h3>{service.short}</h3>
         <p>{service.description}</p>
@@ -134,7 +148,7 @@ function ServiceCard({
           <img src={image.src} alt={image.alt} loading="lazy" />
         )}
       </div>
-    </article>
+    </motion.article>
   );
 }
 

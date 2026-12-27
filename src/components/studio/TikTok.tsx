@@ -5,8 +5,8 @@ import { BrandMark } from "./BrandMark";
 const origin = "https://www.tiktok.com",
   profile = `${origin}/@shipcodestudio`;
 export const pinnedTikToks = [
-  { id: "7653750383654915348", label: "ShipCode / 01" },
-  { id: "7632596989884157204", label: "ShipCode / 02" },
+  { id: "7653750383654915348", label: "ShipCODE / 01" },
+  { id: "7632596989884157204", label: "ShipCODE / 02" },
 ] as const;
 function TikTokPlayer({ id, label }: { id: string; label: string }) {
   const host = useRef<HTMLDivElement>(null),
@@ -134,7 +134,7 @@ export function TikTok({ compact = false }: { compact?: boolean }) {
   return (
     <section
       className={`social-section ${compact ? "project-channel" : ""}`}
-      aria-label="Kênh TikTok ShipCode"
+      aria-label="Kênh TikTok ShipCODE"
     >
       <div
         className={
@@ -150,7 +150,7 @@ export function TikTok({ compact = false }: { compact?: boolean }) {
           >
             <BrandMark size={52} decorative />
             <span>
-              <strong>ShipCode Studio</strong>
+              <strong>ShipCODE Studio</strong>
               <small>TikTok · @shipcodestudio</small>
             </span>
           </a>

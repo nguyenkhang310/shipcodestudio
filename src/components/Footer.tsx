@@ -7,7 +7,7 @@ export const Footer = () => (
     <div className="studio-container">
       <div className="studio-footer-top">
         <Link to="/" className="studio-footer-wordmark">
-          shipcode.
+          ShipCODE
         </Link>
         <div className="studio-footer-links">
           <Link to="/du-an">Dự án</Link>
@@ -40,7 +40,7 @@ export const Footer = () => (
         </div>
       </div>
       <div className="studio-footer-bottom">
-        <span>© {new Date().getFullYear()} ShipCode Studio</span>
+        <span>© {new Date().getFullYear()} ShipCODE Studio</span>
         <a href={founder.github} target="_blank" rel="noreferrer">
           Founder — Nguyên Khang ↗
         </a>

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   motion,
   useInView,
-  useMotionTemplate,
   useMotionValueEvent,
   useScroll,
   useTransform,
@@ -16,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { projects, repositoryUrl, type Project } from "@/lib/projects";
 import { Film } from "./Film";
 import { ProjectDialog } from "./ProjectDialog";
@@ -140,6 +140,14 @@ function Theatre({ open }: { open: (feature: Feature) => void }) {
   useMotionValueEvent(position, "change", (value) =>
     setActive(Math.round(value)),
   );
+  // The screen tilts up and switches on as the room comes into view.
+  const { scrollYProgress: arriving } = useScroll({
+    target: track,
+    offset: ["start end", "start start"],
+  });
+  const rotateX = useScrub(arriving, [0.2, 1], [32, 0]);
+  const scale = useScrub(arriving, [0.2, 1], [0.74, 1]);
+  const dark = useScrub(arriving, [0.45, 1], [1, 0]);
   function select(index: number) {
     const element = track.current;
     if (!element) return;
@@ -180,7 +188,7 @@ function Theatre({ open }: { open: (feature: Feature) => void }) {
             ))}
           </div>
         </div>
-        <div className="cine-screen">
+        <motion.div className="cine-screen" style={{ rotateX, scale }}>
           {features.map((feature, index) => (
             <Slide
               key={feature.id}
@@ -196,7 +204,8 @@ function Theatre({ open }: { open: (feature: Feature) => void }) {
             aria-label={`Xem chi tiết ${features[active].name}`}
             onClick={() => open(features[active])}
           />
-        </div>
+          <motion.div className="cine-screen-dark" style={{ opacity: dark }} />
+        </motion.div>
         <div className="cine-captions">
           {features.map((feature, index) => (
             <TheatreCaption
@@ -243,22 +252,23 @@ function Slide({
   near,
   active,
 }: Placed & { feature: Feature; near: boolean; active: boolean }) {
-  // 0 while waiting below, 1 once it fills the screen.
-  const entered = useTransform(position, (value) =>
-    index === 0 ? 1 : clamp(value - index + 1),
+  // Negative while it waits on the right, 0 in front of the viewer, positive
+  // once it has moved to the left.
+  const turn = useTransform(position, (value) => value - index);
+  // On phones the neighbours wait just outside the frame.
+  const spread = useMediaQuery("(max-width: 800px)") ? 116 : 92;
+  const x = useTransform(turn, (value) => `${value * -spread}%`);
+  const z = useTransform(turn, (value) => Math.abs(value) * -300);
+  const rotateY = useTransform(turn, (value) => clamp(value, -1, 1) * 46);
+  const visibility = useTransform(turn, (value) =>
+    Math.abs(value) < 1.7 ? "visible" : "hidden",
   );
-  const left = useTransform(position, (value) => clamp(value - index));
-  const hidden = useTransform(entered, (value) => (1 - value) * 100);
-  const clipPath = useMotionTemplate`inset(${hidden}% 0% 0% 0%)`;
-  const y = useTransform(
-    [entered, left],
-    ([enter, leave]: number[]) => `${(1 - enter) * 30 - leave * 16}%`,
-  );
-  const scale = useTransform(
-    [entered, left],
-    ([enter, leave]: number[]) => 1.16 - enter * 0.16 + leave * 0.06,
-  );
-  const shade = useScrub(left, [0, 1], [0, 0.75]);
+  const zIndex = useTransform(turn, (value) => 9 - Math.round(Math.abs(value)));
+  const shade = useTransform(turn, (value) => clamp(Math.abs(value) * 0.78));
+  const drift = useTransform(turn, (value) => `${clamp(value, -1, 1) * 7}%`);
+  // Enlarged only while turning, so the whole film shows once it faces you.
+  const zoom = useTransform(turn, (value) => 1 + clamp(Math.abs(value)) * 0.16);
+  const entered = useTransform(turn, (value) => clamp(value + 1));
   // Tall screenshots pan from top to bottom while they are on screen.
   const travel = feature.tall ? (1 - 9 / 16 / feature.tall) * 100 : 0;
   const pan = useScrub(
@@ -267,8 +277,11 @@ function Slide({
     ["0%", `${-travel}%`],
   );
   return (
-    <motion.div className="cine-slide" style={{ clipPath }}>
-      <motion.div className="cine-slide-media" style={{ y, scale }}>
+    <motion.div
+      className="cine-slide"
+      style={{ x, z, rotateY, visibility, zIndex }}
+    >
+      <motion.div className="cine-slide-media" style={{ x: drift, scale: zoom }}>
         {feature.video ? (
           <SlideFilm
             src={feature.video}

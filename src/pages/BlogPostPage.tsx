@@ -26,7 +26,7 @@ export default function BlogPostPage() {
         <div className="article-meta">
           <span>{dateLabel(post.date)}</span>
           <span>{post.read.replace("min", "phút đọc")}</span>
-          <span>ShipCode</span>
+          <span>ShipCODE</span>
         </div>
         {post.intro.map((p) => (
           <p key={p}>{p}</p>
@@ -50,7 +50,7 @@ export default function BlogPostPage() {
           <span className="eyebrow">ĐIỀU ĐỌNG LẠI</span>
           <p>{post.conclusion}</p>
         </div>
-        <Action>Trao đổi cùng ShipCode</Action>
+        <Action>Trao đổi cùng ShipCODE</Action>
       </article>
     </Page>
   );

@@ -6,13 +6,14 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { projectFigures } from "@/lib/studio";
+import { lettering, scattered } from "./dust";
+import { DustField } from "./DustField";
 import { Reveal } from "./Motion";
-import { dwell, useSceneMotion, useScrub } from "./scene";
+import { clamp, dwell, useSceneMotion, useScrub } from "./scene";
 
 type Figure = (typeof projectFigures)[number];
-const last = projectFigures.length - 1;
 
-/** Project figures that travel from the distance past the viewer. */
+/** Project figures that form out of dust, one grain for many records. */
 export function FigureFlight() {
   const pinned = useSceneMotion();
   return (
@@ -32,24 +33,46 @@ export function FigureFlight() {
   );
 }
 
+/** 0 while the dust holds a figure, up to 0.5 halfway to the next one. */
+const looseness = (position: number) =>
+  Math.abs(position - Math.round(position));
+
 function Flight() {
   const track = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: track,
-    offset: ["start start", "end end"],
+    offset: ["start 75%", "end end"],
   });
+  // 0 is loose dust, then one stop for each figure.
   const position = useTransform(scrollYProgress, (value) =>
-    dwell(value * last, 0.4),
+    dwell(value * projectFigures.length, 0.4),
   );
   return (
     <div
       ref={track}
       className="cine-figure-track"
-      style={{ height: `${last * 65 + 125}svh` }}
+      style={{ height: `${projectFigures.length * 72 + 75}svh` }}
     >
       <div className="cine-pin">
+        <DustField
+          position={position}
+          shapes={(count, frame) => {
+            const { clientWidth, clientHeight } = frame;
+            const values =
+              frame.parentElement!.querySelectorAll<HTMLElement>("strong");
+            return [
+              scattered(count, clientWidth, clientHeight),
+              ...[...values].map((value) => lettering(count, value, frame)),
+            ];
+          }}
+          strength={(value) =>
+            value < 0.5 ? 1 : 0.5 + 0.5 * clamp(looseness(value) * 14)
+          }
+          swirl={170}
+          burst={900}
+        />
         {projectFigures.map((figure, index) => (
-          <FlyingFigure
+          <FormingFigure
             key={figure.value}
             figure={figure}
             index={index}
@@ -61,7 +84,7 @@ function Flight() {
   );
 }
 
-function FlyingFigure({
+function FormingFigure({
   figure,
   index,
   position,
@@ -70,19 +93,20 @@ function FlyingFigure({
   index: number;
   position: MotionValue<number>;
 }) {
-  // Negative while still far away, positive once it has passed.
-  const depth = useTransform(position, (value) => value - index);
-  const scale = useScrub(depth, [-1, 0, 1], [0.35, 1, 3.4]);
-  const opacity = useScrub(depth, [-0.75, -0.1, 0.1, 0.6], [0, 1, 1, 0]);
-  const visibility = useTransform(depth, (value) =>
-    Math.abs(value) < 0.98 ? "visible" : "hidden",
+  // Negative while the dust is still on its way, positive once it leaves.
+  const turn = useTransform(position, (value) => value - index - 1);
+  const solid = useScrub(turn, [-0.05, -0.005, 0.005, 0.05], [0, 1, 1, 0]);
+  const opacity = useScrub(turn, [-0.34, -0.1, 0.06, 0.24], [0, 1, 1, 0]);
+  const y = useScrub(turn, [-0.34, 0, 0.3], [46, 0, -40]);
+  const visibility = useTransform(turn, (value) =>
+    Math.abs(value) < 0.4 ? "visible" : "hidden",
   );
   return (
-    <motion.div
-      className="cine-figure is-flying"
-      style={{ scale, opacity, visibility }}
-    >
-      <FigureText figure={figure} />
+    <motion.div className="cine-figure is-forming" style={{ visibility }}>
+      <motion.strong style={{ opacity: solid }}>{figure.value}</motion.strong>
+      <motion.div style={{ opacity, y }}>
+        <FigureLabel figure={figure} />
+      </motion.div>
     </motion.div>
   );
 }
@@ -91,6 +115,14 @@ function FigureText({ figure }: { figure: Figure }) {
   return (
     <>
       <strong>{figure.value}</strong>
+      <FigureLabel figure={figure} />
+    </>
+  );
+}
+
+function FigureLabel({ figure }: { figure: Figure }) {
+  return (
+    <>
       <p>{figure.label}</p>
       <span>{figure.project}</span>
     </>

@@ -6,6 +6,7 @@ Updated 2026-12-27.
 
 - Phones run the same pinned scroll scenes as desktop with native touch scrolling. Services are the exception: up to 800px they are a horizontal swipe strip.
 - Viewports shorter than 540px, and visitors who prefer reduced motion, get the plain layout without pinning.
+- The dust scenes use 9,000 points on touch devices and 20,000 elsewhere, with pixel density capped at 1.75. They are prepared while the page is idle and drawn only while on screen.
 - The mobile hero occupies one screen. It uses native touch scrolling and a lighter 960px video variant, with the poster remaining visible while playback starts.
 - Project captions share one grid cell, so changing project does not push the controls or following sections down. Only the project on screen plays its video; neighbours are preloaded.
 - TikTok videos scroll within their own container. Repository filters remain scrollable; the complete repository list still opens under Khám phá thêm.

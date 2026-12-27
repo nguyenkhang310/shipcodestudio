@@ -1,4 +1,4 @@
-/* ShipCode — editorial studio. */
+/* ShipCODE — editorial studio. */
 .studio-container {
   width: min(1240px, calc(100% - 112px));
   margin-inline: auto;
@@ -14,9 +14,6 @@
 .is-studio .desktop-nav a:hover,
 .is-studio .desktop-nav a.active {
   color: #fff;
-}
-.is-studio .brand-period {
-  color: #f4cf42;
 }
 .is-studio .desktop-nav a.active:after {
   background: #e9cf60;
@@ -1264,10 +1261,6 @@ body {
 .is-studio .desktop-nav a.active {
   color: #222222;
 }
-.brand-period,
-.is-studio .brand-period {
-  color: #b59116;
-}
 .site-header .mobile-menu,
 .is-studio .mobile-menu {
   background: #fafafa;
@@ -1336,10 +1329,6 @@ body {
 .is-studio .mobile-menu {
   background: #111111;
   color: #ededed;
-}
-.brand-period,
-.is-studio .brand-period {
-  color: #e3c451;
 }
 .inner-page {
   background: #f7f7f7;

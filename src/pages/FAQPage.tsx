@@ -13,7 +13,7 @@ export default function FAQPage() {
             <span className="text-gradient">thường gặp</span>
           </>
         }
-        description="Những điều bạn có thể muốn biết trước khi làm việc cùng ShipCode."
+        description="Những điều bạn có thể muốn biết trước khi làm việc cùng ShipCODE."
       />
       <div className="container faq-page-content">
         <FAQ />
@@ -22,7 +22,7 @@ export default function FAQPage() {
             <h2>Liên hệ tư vấn</h2>
             <p>Nguyên Khang sẽ trao đổi thêm theo yêu cầu dự án.</p>
           </div>
-          <Action>Liên hệ ShipCode</Action>
+          <Action>Liên hệ ShipCODE</Action>
         </div>
       </div>
     </Page>

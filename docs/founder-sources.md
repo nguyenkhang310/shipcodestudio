@@ -2,7 +2,7 @@
 
 ## Thông tin chủ website cung cấp
 
-- Nguyên Khang, Founder ShipCode.
+- Nguyên Khang, Founder ShipCODE.
 - Sinh viên ngành Kỹ thuật dữ liệu tại Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh (HCMUTE).
 - Từng tham gia AI Challenge 2026.
 - Theo CV năm 2026: Giải Nhất UTE SV-Startup 2026 (Công nghiệp và Công nghệ), Giải Nhì AWS Take Ownership Build Challenge 2026, Giải Ba Hackathon HCM-UTE 2026, Top 10 UIT Data Science Challenge 2026 (LegalQA). Trước đây website ghi Top 12.
