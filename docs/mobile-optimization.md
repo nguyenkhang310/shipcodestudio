@@ -32,4 +32,4 @@ Checked on 2026-12-28 in desktop Chrome, using its phone emulation for the small
 - Header links, deep links and links from inner pages land on the right section. The menu, product switcher, project list, project dialogs and form validation work without page errors.
 - Reduced motion and missing WebGL show the still version.
 - Frame time while scrolling the whole page, 95th percentile: about 12 ms on desktop, on desktop with the CPU slowed four times, and on an emulated phone with the same slowdown. No frame took longer than 34 ms.
-- Real TikTok playback could not be checked: TikTok was limiting requests from the test machine. The fallback with a retry button appears as intended.
+- Real TikTok playback and the sound button work on shipcodestudio.vercel.app, on desktop and phone sizes. From localhost TikTok may refuse the player; the retry button then appears.

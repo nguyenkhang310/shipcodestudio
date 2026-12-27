@@ -6,7 +6,6 @@ import {
   MessageSquare,
   Plus,
   RotateCw,
-  Search,
   ShoppingBag,
   User,
   Volume2,
@@ -22,15 +21,16 @@ export const pinnedTikToks = [
   { id: "7653750383654915348", label: "Video TikTok ShipCODE 1" },
   { id: "7632596989884157204", label: "Video TikTok ShipCODE 2" },
 ] as const;
-/** The TikTok app on iOS around the video. It is a picture, not a control. */
+/** Width the player is laid out at, in iOS points, before it is scaled down. */
+const PLAYER_WIDTH = 402;
+
+/**
+ * Tab bar of the TikTok app on iOS. It is a picture, not a control. The channel
+ * name and the counters above it come from TikTok's own player.
+ */
 function AppChrome() {
   return (
     <div className="tok-app" aria-hidden="true">
-      <div className="tok-tabs">
-        <span>Đang follow</span>
-        <b>Dành cho bạn</b>
-        <Search />
-      </div>
       <div className="tok-bar">
         <b>
           <Home fill="currentColor" />
@@ -58,6 +58,7 @@ function AppChrome() {
 
 function TikTokPlayer({ id, label }: { id: string; label: string }) {
   const host = useRef<HTMLDivElement>(null),
+    video = useRef<HTMLDivElement>(null),
     frame = useRef<HTMLIFrameElement>(null);
   const [near, setNear] = useState(false),
     [ready, setReady] = useState(false),
@@ -84,6 +85,20 @@ function TikTokPlayer({ id, label }: { id: string; label: string }) {
       { rootMargin: "300px" },
     );
     observer.observe(host.current);
+    return () => observer.disconnect();
+  }, []);
+  // The player keeps its text at a fixed size, so it is laid out at the width
+  // of a real iPhone and scaled to the one on the page.
+  useEffect(() => {
+    const box = video.current;
+    if (!box) return;
+    const observer = new ResizeObserver(([entry]) =>
+      box.style.setProperty(
+        "--fit",
+        String(entry.contentRect.width / PLAYER_WIDTH || 1),
+      ),
+    );
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
@@ -136,16 +151,18 @@ function TikTokPlayer({ id, label }: { id: string; label: string }) {
   return (
     <div className="tok-phone" ref={host}>
       <IPhone>
-        {near && (
-          <iframe
-            key={attempt}
-            ref={frame}
-            src={`${origin}/player/v1/${id}?autoplay=1&loop=1&muted=1&controls=0&rel=0&description=0&music_info=0`}
-            title={label}
-            allow="autoplay; encrypted-media; fullscreen"
-            className={playing ? "is-ready" : ""}
-          />
-        )}
+        <div className="tok-video" ref={video}>
+          {near && (
+            <iframe
+              key={attempt}
+              ref={frame}
+              src={`${origin}/player/v1/${id}?autoplay=1&loop=1&muted=1&controls=0&rel=0&description=0&music_info=0`}
+              title={label}
+              allow="autoplay; encrypted-media; fullscreen"
+              className={playing ? "is-ready" : ""}
+            />
+          )}
+        </div>
         <div className={`tok-cover ${playing ? "is-hidden" : ""}`}>
           <BrandMark size={150} decorative />
           <strong>@shipcodestudio</strong>
