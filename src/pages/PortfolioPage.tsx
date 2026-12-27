@@ -8,7 +8,7 @@ export default function PortfolioPage() {
       <PageHeader
         eyebrow="GitHub / nguyenkhang310"
         title={<>Dự án & mã nguồn</>}
-        description={`${projects.length} repository công khai của Nguyên Khang. Bao gồm ứng dụng, phân tích dữ liệu, AI, IoT và công cụ; repo fork được ghi rõ.`}
+        description={`${projects.length} dự án có mã nguồn công khai, Nguyên Khang làm riêng hoặc cùng nhóm. Gồm ứng dụng, phân tích dữ liệu, AI, IoT và công cụ; bản fork được ghi rõ.`}
       />
       <div className="container">
         <ProjectCatalog />

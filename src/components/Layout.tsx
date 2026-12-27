@@ -27,10 +27,7 @@ function RouteScroll({ expectedPath }: { expectedPath: string }) {
           duration: 1.3,
         });
       } else if (target)
-        window.scrollTo({
-          top: target.getBoundingClientRect().top + window.scrollY - 80,
-          behavior: reduced ? "instant" : "smooth",
-        });
+        target.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
       else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);

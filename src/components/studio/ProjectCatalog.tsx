@@ -1,36 +1,16 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 import { projects, projectFilters } from "@/lib/projects";
 import { ProjectCard } from "./ProjectCard";
-import { Reveal } from "./Motion";
 
-export function ProjectCatalog({ home = false }: { home?: boolean }) {
+export function ProjectCatalog() {
   const [filter, setFilter] = useState<string>("all");
   const visible = projects.filter(
     (project) => filter === "all" || project.type === filter,
   );
   return (
-    <div className={`project-catalog ${home ? "catalog-home" : ""}`}>
-      {home && (
-        <Reveal className="catalog-heading">
-          <div>
-            <span className="studio-section-label">
-              GitHub / nguyenkhang310
-            </span>
-            <h3>Toàn bộ repository</h3>
-          </div>
-          <a
-            href="https://github.com/nguyenkhang310?tab=repositories"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {projects.length} repo công khai
-            <ArrowUpRight size={16} />
-          </a>
-        </Reveal>
-      )}
-      <div className="catalog-filters" aria-label="Lọc repository">
+    <div className="project-catalog">
+      <div className="catalog-filters" role="group" aria-label="Lọc dự án">
         {projectFilters.map((item) => (
           <button
             key={item.id}
@@ -55,7 +35,7 @@ export function ProjectCatalog({ home = false }: { home?: boolean }) {
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            <ProjectCard project={project} cover />
+            <ProjectCard project={project} />
           </motion.div>
         ))}
       </div>

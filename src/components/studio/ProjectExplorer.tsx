@@ -16,7 +16,7 @@ export function ProjectExplorer() {
         onClick={() => setOpen((value) => !value)}
       >
         <span>
-          Khám phá thêm<small>{projects.length} repository trên GitHub</small>
+          Khám phá thêm<small>{projects.length} dự án có mã nguồn trên GitHub</small>
         </span>
         {open ? <Minus size={24} /> : <Plus size={24} />}
       </button>

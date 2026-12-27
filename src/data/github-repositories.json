@@ -104,6 +104,62 @@
       "language": "Jupyter Notebook",
       "fork": false,
       "homepage": ""
+    },
+    {
+      "name": "FinalHackathonIU",
+      "url": "https://github.com/nguyenkhang310/FinalHackathonIU",
+      "description": null,
+      "language": "TypeScript",
+      "fork": false,
+      "homepage": "https://seamnest-shipcode.vercel.app/"
+    },
+    {
+      "name": "hackathon-ute-2026",
+      "url": "https://github.com/nguyenkhang310/hackathon-ute-2026",
+      "description": null,
+      "language": "Python",
+      "fork": false,
+      "homepage": "https://sentinal-shipcode.vercel.app/"
+    },
+    {
+      "name": "aws-multilingual-tts",
+      "url": "https://github.com/nguyenkhang310/aws-multilingual-tts",
+      "description": null,
+      "language": "Python",
+      "fork": true,
+      "homepage": ""
+    },
+    {
+      "name": "cardiopredict",
+      "url": "https://github.com/nguyenkhang310/cardiopredict",
+      "description": null,
+      "language": "HTML",
+      "fork": false,
+      "homepage": "https://cardiopredict-shipcode.vercel.app"
+    },
+    {
+      "name": "take-ownership",
+      "url": "https://github.com/nguyenkhang310/take-ownership",
+      "description": null,
+      "language": "TypeScript",
+      "fork": false,
+      "homepage": ""
+    },
+    {
+      "name": "DBSCAN",
+      "url": "https://github.com/nguyenkhang310/DBSCAN",
+      "description": null,
+      "language": "Jupyter Notebook",
+      "fork": false,
+      "homepage": ""
+    },
+    {
+      "name": "UIT-Data-Science-Challenge-2026",
+      "url": "https://github.com/solvarhuynh/UIT-Data-Science-Challenge-2026",
+      "description": null,
+      "language": null,
+      "fork": false,
+      "homepage": ""
     }
   ]
 }

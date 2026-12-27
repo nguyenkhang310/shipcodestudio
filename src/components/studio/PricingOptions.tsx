@@ -1,14 +1,18 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
 import { plans } from "@/lib/studio";
-import { Reveal } from "./Motion";
+import { Reveal, Rise } from "./Motion";
 
 export function PricingOptions() {
   return (
     <>
       <div className="pricing-options">
-        {plans.map((plan) => (
-          <Reveal className="pricing-option" key={plan.service}>
+        {plans.map((plan, index) => (
+          <Rise
+            className="pricing-option"
+            key={plan.service}
+            distance={110 + index * 90}
+          >
             <h3>{plan.name}</h3>
             <p>{plan.text}</p>
             <div className="pricing-option-price">
@@ -29,7 +33,7 @@ export function PricingOptions() {
             <Link to={`/lien-he?service=${plan.service}`}>
               Gửi yêu cầu báo giá <ArrowUpRight size={17} />
             </Link>
-          </Reveal>
+          </Rise>
         ))}
       </div>
       <div className="pricing-scope-note">

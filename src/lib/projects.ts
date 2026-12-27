@@ -6,6 +6,10 @@ export interface Project {
   type: ProjectType;
   description: string;
   repo: string;
+  /** GitHub account that hosts the repository, when it is not the Founder's. */
+  owner?: string;
+  /** A result stated in the repository or by the Founder, shown next to the project. */
+  result?: string;
   stack: string[];
   visual: string;
   color: string;
@@ -14,9 +18,14 @@ export interface Project {
   video: string;
   note: string;
   demo: string;
+  /** Link text for `demo` when it opens something other than the product. */
+  demoLabel?: string;
   fork?: boolean;
   featured?: boolean;
 }
+
+export const repositoryUrl = (project: Project) =>
+  `https://github.com/${project.owner ?? "nguyenkhang310"}/${project.repo}`;
 
 export const projects: Project[] = [
   {
@@ -35,6 +44,67 @@ export const projects: Project[] = [
     video: "/media/introducing.mp4",
     note: "Video demo dự án. Hệ thống mô phỏng, chưa kết nối API sàn và thanh toán thực tế.",
     demo: "",
+    result: "Thử trên cửa hàng mô phỏng: 5.843 sản phẩm, 1.500 đơn hàng",
+    featured: true,
+  },
+  {
+    id: "seamnest",
+    name: "SeamNest",
+    category: "Tối ưu hóa · Mô phỏng 3D",
+    type: "web",
+    description:
+      "Giác sơ đồ và lập kế hoạch cắt vải: xếp rập kín khổ, theo dõi tổ cắt trên web, điện thoại và mô phỏng bàn cắt 3D.",
+    repo: "FinalHackathonIU",
+    stack: ["C++17", "FastAPI", "React", "Three.js", "Expo"],
+    visual: "seamnest",
+    color: "sage",
+    image: "/projects/seamnest.jpg",
+    imageKind: "actual",
+    video: "/media/seamnest-demo.mp4",
+    note: "Dự án nhóm, dự thi Vòng Chung kết IT Hackathon 2026. Video mô phỏng 3D lấy từ slide của nhóm. Hiệu suất đo trên 11 tệp × 3 chế độ, ghi trong repository.",
+    demo: "https://seamnest-shipcode.vercel.app/",
+    demoLabel: "Xem slide giới thiệu",
+    result: "Hiệu suất sử dụng vải trung bình 89,50% qua 33 lượt đo",
+    featured: true,
+  },
+  {
+    id: "sentinal",
+    name: "ShipCODE SENTINAL",
+    category: "AI · An toàn số",
+    type: "ai",
+    description:
+      "Kiểm tra tin nhắn, ảnh, liên kết, mã QR, tin tuyển dụng và giọng nói giả mạo trước khi bạn quyết định tin hay làm theo.",
+    repo: "hackathon-ute-2026",
+    stack: ["Wav2Vec2", "Gemini", "FastAPI", "React", "Expo"],
+    visual: "sentinal",
+    color: "sand",
+    image: "/projects/sentinal.jpg",
+    imageKind: "actual",
+    video: "/media/sentinal-demo.mp4",
+    note: "Dự án nhóm. Kết quả là cảnh báo dựa trên căn cứ hệ thống đọc được, không thay thế xác minh qua kênh chính thức.",
+    demo: "https://sentinal-shipcode.vercel.app/",
+    demoLabel: "Xem slide giới thiệu",
+    result: "Giải Ba Hackathon HCM-UTE 2026",
+    featured: true,
+  },
+  {
+    id: "legal",
+    name: "Hỏi đáp pháp luật tiếng Việt",
+    category: "Truy hồi thông tin · RAG",
+    type: "ai",
+    description:
+      "Tìm điều luật liên quan và trả lời câu hỏi kèm căn cứ, kết hợp tìm kiếm ngữ nghĩa FAISS, từ khóa BM25 và mô hình xếp hạng lại.",
+    owner: "solvarhuynh",
+    repo: "UIT-Data-Science-Challenge-2026",
+    stack: ["FAISS", "BM25", "Cross-encoder", "Qwen"],
+    visual: "legal",
+    color: "sand",
+    image: "/projects/uit-legal.webp",
+    imageKind: "actual",
+    video: "",
+    note: "Dự án của đội HCMUTE-ShipCODE (năm thành viên), repository do thành viên trong đội lưu trữ. Nguyên Khang phụ trách phần xếp hạng lại, đánh giá và vận hành.",
+    demo: "",
+    result: "Top 10 UIT Data Science Challenge 2026",
     featured: true,
   },
   {
@@ -53,6 +123,7 @@ export const projects: Project[] = [
     video: "/media/data-demo.mp4",
     note: "Video từ bản demo dự án.",
     demo: "https://climatelab-shipcode.vercel.app/",
+    result: "39.643 bản ghi quốc gia theo năm",
     featured: true,
   },
   {
@@ -86,8 +157,9 @@ export const projects: Project[] = [
     image: "/projects/property-demo.jpg",
     imageKind: "actual",
     video: "/media/property-demo.mp4",
-    note: "Video demo hệ thống phân tích và dự đoán giá bất động sản do Founder cung cấp.",
+    note: "Dự án nhóm. Video demo hệ thống phân tích và dự đoán giá bất động sản do Founder cung cấp.",
     demo: "",
+    result: "XGBoost nâng R² giá bán từ 0,659 lên 0,760",
   },
   {
     id: "fridge",
@@ -106,6 +178,78 @@ export const projects: Project[] = [
     note: "Ảnh dashboard lấy từ repository gốc.",
     demo: "",
     featured: true,
+  },
+  {
+    id: "tts",
+    name: "TTS Studio",
+    category: "Giọng nói · AWS Serverless",
+    type: "web",
+    description:
+      "Chuyển văn bản và tài liệu thành bản thu MP3 đa ngôn ngữ, có nhận dạng chữ, dịch và phiên dịch trực tiếp trên web, iOS và Android.",
+    repo: "aws-multilingual-tts",
+    stack: ["AWS Lambda", "API Gateway", "React", "Expo"],
+    visual: "tts",
+    color: "blue",
+    image: "/projects/tts-studio.webp",
+    imageKind: "actual",
+    video: "",
+    note: "Đồ án nhóm môn Điện toán đám mây, HCMUTE. Đây là bản fork từ repository chung của nhóm. Bản chạy trên CloudFront cần mã truy cập.",
+    demo: "",
+    fork: true,
+  },
+  {
+    id: "cardio",
+    name: "CardioPredict",
+    category: "Dữ liệu sức khỏe · Machine Learning",
+    type: "data",
+    description:
+      "Phân tích dữ liệu tim mạch từ khảo sát BRFSS 2015, huấn luyện và hiệu chỉnh mô hình Logistic, trình bày bằng dashboard tương tác.",
+    repo: "cardiopredict",
+    stack: ["Python", "Dash", "Plotly", "scikit-learn"],
+    visual: "cardio",
+    color: "sage",
+    image: "/projects/cardiopredict.webp",
+    imageKind: "actual",
+    video: "",
+    note: "Mô hình nhận biết người từng tự khai báo bệnh mạch vành hoặc nhồi máu cơ tim. Kết quả không phải chẩn đoán y tế.",
+    demo: "https://cardiopredict-shipcode.vercel.app",
+    result: "ROC-AUC 0,847 trên tập kiểm tra",
+  },
+  {
+    id: "ownership",
+    name: "Take Ownership",
+    category: "Cửa hàng trực tuyến · Hackathon AWS",
+    type: "web",
+    description:
+      "Cửa hàng thiết bị tân trang dựng trong 90 phút: đặt hàng, quản lý tồn kho, trang quản trị và trợ lý AI tư vấn sản phẩm còn hàng.",
+    repo: "take-ownership",
+    stack: ["FastAPI", "React", "TypeScript", "Gemini"],
+    visual: "ownership",
+    color: "sand",
+    image: "/projects/take-ownership.webp",
+    imageKind: "capture",
+    video: "",
+    note: "Dự án nhóm. Ảnh là bìa cuộc thi lấy từ repository, không phải ảnh chụp giao diện.",
+    demo: "",
+    result: "Giải Nhì AWS Take Ownership Build Challenge 2026",
+  },
+  {
+    id: "dbscan",
+    name: "DBSCAN Economics",
+    category: "Phân cụm · Kinh tế vĩ mô",
+    type: "data",
+    description:
+      "Phân cụm quốc gia theo tám chỉ tiêu kinh tế của World Bank và tìm những nền kinh tế khác biệt, DBSCAN tự cài đặt.",
+    repo: "DBSCAN",
+    stack: ["Python", "Jupyter Notebook", "World Bank WDI"],
+    visual: "dbscan",
+    color: "sage",
+    image: "/projects/dbscan-map.webp",
+    imageKind: "actual",
+    video: "",
+    note: "Đồ án nhóm. Bản đồ phân cụm năm 2024 lấy từ repository.",
+    demo: "",
+    result: "2.315 quan sát của 162 nền kinh tế",
   },
   {
     id: "rentmap",

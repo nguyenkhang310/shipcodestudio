@@ -19,26 +19,34 @@ npm run build
 
 ## Chỉnh nội dung
 
-- `src/lib/studio.ts`: Founder, cột mốc, dịch vụ, chi phí và FAQ.
-- `src/lib/projects.ts`: đủ 13 repo công khai, công nghệ, ảnh, loại ảnh và trạng thái fork.
-- `src/data/github-repositories.json`: snapshot metadata GitHub dùng để kiểm tra danh sách.
-- `src/components/studio/ScrollScenes.tsx`: hero thu khung, các bề mặt chuyển cảnh và ảnh Founder chuyển động theo cuộn.
-- `src/components/studio/ProjectSequence.tsx`: cửa sổ dự án xếp lớp chuyển theo cuộn, có nút chọn và hỗ trợ phím mũi tên; chuyển thủ công khi giảm chuyển động hoặc màn hình thấp.
-- `src/components/studio/ProjectCatalog.tsx`: danh sách đầy đủ và bộ lọc repo trên trang chủ/trang dự án.
-- `src/components/studio/ProjectExplorer.tsx`: danh sách 13 repo mở bằng nút Khám phá thêm bên trong Dự án.
-- `src/project-windows.css`: giao diện cửa sổ và kênh TikTok trong phần dự án.
-- `src/lib/useActiveSection.ts`: menu theo vị trí cuộn thực tế, cập nhật cả khi mở danh sách repo.
-- `src/lib/news.ts`: API RSS2JSON và các nhóm nguồn tin cũ, khử trùng lặp, sắp theo ngày và xử lý lỗi từng nguồn.
-- `src/pages/BlogPage.tsx`: Góc chia sẻ dạng bảng tin, chuyên mục, cập nhật mỗi phút, làm mới và xem thêm.
-- `src/components/studio/HomeServices.tsx`: bốn nhóm dịch vụ, phạm vi và phần bàn giao hiển thị trực tiếp.
-- `src/components/studio/PricingOptions.tsx`: ba lựa chọn chi phí dùng chung ở trang chủ và trang bảng giá.
-- `src/home-sections.css`: nhịp nền tối/sáng, nền tối màu đen trung tính.
-- `src/pages/Home.tsx`: bố cục trang chủ.
-- `src/studio.css`: giao diện studio, các trang bên trong và responsive.
-- `src/components/studio/HeroReel.tsx`: video nền toàn màn hình, tự phát tắt tiếng; SellerPilot và Climate Lab mỗi cảnh 16 giây, kết vòng bằng R Shiny 8 giây; chỉ một video xuất hiện tại mỗi thời điểm.
-- `src/components/studio/SmoothScroll.tsx`: cuộn quán tính Lenis, khóa cuộn khi mở menu/dialog, hỗ trợ tùy chọn giảm chuyển động.
-- `src/components/Layout.tsx`: chuyển trang và cuộn tới các mục.
-- `src/components/studio/TikTok.tsx`: hai video TikTok đã ghim, nhúng bằng trình phát chính thức; có trạng thái tải lỗi và đường dẫn xem trực tiếp.
+- `src/lib/studio.ts`: dịch vụ, chi phí, FAQ, giải thưởng, chứng chỉ của Founder và các số liệu dự án (`projectFigures`).
+- `src/lib/projects.ts`: 20 dự án có mã nguồn công khai, công nghệ, ảnh, kết quả (`result`) và trạng thái fork. Dự án nằm ở tài khoản khác khai báo thêm `owner`.
+- `src/data/github-repositories.json`: snapshot metadata GitHub dùng để đối chiếu danh sách.
+- `src/lib/news.ts`, `src/pages/BlogPage.tsx`: Góc chia sẻ, lấy tin qua RSS2JSON, khử trùng lặp, xử lý lỗi từng nguồn.
+- `src/lib/useActiveSection.ts`: đánh dấu mục đang xem trên menu theo vị trí cuộn.
+
+## Trang chủ: các cảnh cuộn
+
+Mỗi cảnh là một khối cao, bên trong có khung `.cine-pin` dính vào màn hình; component đổi vị trí cuộn thành chuyển động.
+
+| Thứ tự | Component | Khi cuộn |
+| --- | --- | --- |
+| 1 | `HeroScene.tsx` | Video toàn màn hình lùi dần, hiện ra là màn hình laptop |
+| 2 | `Statement.tsx` | Đoạn văn sáng lên từng chữ |
+| 3 | `ProjectTheatre.tsx` | Bảy dự án lần lượt lên màn chiếu, ánh sáng nền đổi theo ảnh |
+| 4 | `FigureFlight.tsx` | Số liệu bay từ xa lại gần rồi vượt qua người xem |
+| 5 | `ServiceReel.tsx` | Thẻ dịch vụ chạy ngang; điện thoại thì vuốt ngang |
+| 6 | `PricingOptions.tsx` | Ba thẻ giá trồi lên lệch nhịp, dùng chung với `/bang-gia` |
+| 7 | `FounderScene.tsx` | Hai nửa tên khép lại sau chân dung, rồi tới giải thưởng |
+| 8 | `FinaleScene.tsx` | Dấu chấm của "shipcode." nở thành màn hình liên hệ |
+
+- `src/components/studio/scene.ts`: điều kiện bật cảnh ghim, `dwell` (giữ mỗi mục đứng yên một nhịp) và `useScrub`.
+- Dùng `useScrub` thay cho `useTransform(progress, [..], [..])`. Dạng mảng khiến framer-motion chuyển opacity sang hoạt ảnh cuộn gốc của trình duyệt, và phần tử hiện lại sai khi dải không phủ từ 0 đến 1.
+- `Motion.tsx`: `Reveal` chạy một lần khi vào màn hình, `Rise` và `SceneTitle` bám theo vị trí cuộn.
+- Người dùng chọn giảm chuyển động, hoặc màn hình thấp hơn 540px, sẽ thấy bố cục thường, không ghim, đủ nội dung.
+- `src/cinematic.css`: giao diện trang chủ, header, footer và phần chung của trang con; nạp sau cùng.
+- `SmoothScroll.tsx`: cuộn quán tính Lenis trên máy tính, khóa khi mở menu hoặc hộp thoại. Màn hình cảm ứng dùng cuộn gốc.
+- `TikTok.tsx`: hai video đã ghim, nhúng bằng trình phát chính thức.
 
 ## Tài nguyên
 
@@ -62,12 +70,12 @@ TikTok là dịch vụ bên ngoài: quyền riêng tư của video, mạng và c
 
 Năm ảnh bìa được tạo bằng công cụ image_gen tích hợp, lưu trong `public/projects/*-cover.webp`. Bộ prompt và nguồn ảnh ở `docs/project-image-prompts.md`; tên cuộc thi và phạm vi xác minh thông tin Founder ở `docs/founder-sources.md`.
 
-Video `1K04P7M1F_6MDU2G.mov` dùng tại demo dự án AI Challenge trong cùng dãy cửa sổ (`ProjectSequence.tsx`). Bản web `ai-challenge-demo.mp4` giữ nguyên luồng hình H.264 1392×720 của file gốc, bỏ âm thanh và tối ưu phát nhanh.
+Video `1K04P7M1F_6MDU2G.mov` dùng cho dự án HCMUTE.SHIPCODE trong `ProjectTheatre.tsx`. Bản web `ai-challenge-demo.mp4` giữ nguyên luồng hình H.264 1392×720 của file gốc, bỏ âm thanh và tối ưu phát nhanh.
 
 Video R Shiny `6B3B9565-5F62-48A5-9193-9CF39112D5B6.mov` có bản giới thiệu 8 giây Full HD (`property-outro.mp4`) ở **cuối vòng video nền mở đầu**, sau SellerPilot và Climate Lab. Bản đầy đủ (`property-demo.mp4`) mở trong chi tiết repository bất động sản. Phần Founder không chứa video.
 
 Góc chia sẻ giữ API RSS2JSON công khai có sẵn, không cần khóa API mới. Nội dung dẫn tới báo gốc, không sử dụng bài tĩnh thay cho nguồn tin. Nếu một nguồn gián đoạn, các nguồn khác vẫn hiển thị; khi tất cả nguồn lỗi, có nút thử lại và liên kết trực tiếp tới sáu báo.
 
-Bố cục trang chủ xen kẽ: video mở đầu tối → dự án sáng → dịch vụ tối → bảng giá sáng → Founder tối → liên hệ sáng. Ảnh Founder giữ màu gốc. Danh sách repo chỉ mở khi bấm Khám phá thêm trong Dự án. Menu tự đánh dấu mục đang xem; liên kết tới mục dùng cùng khoảng bù 80px dưới header.
+Ảnh và video của SeamNest, ShipCODE SENTINAL, TTS Studio, DBSCAN, Take Ownership và sơ đồ UIT lấy từ repository tương ứng. Ảnh CardioPredict chụp từ bản chạy công khai. Hai video demo đã bỏ âm thanh và nén lại.
 
-Mobile: `src/mobile.css` chứa bố cục gọn cho điện thoại; `BrandMark.tsx` dùng logo theo mật độ điểm ảnh; `use-media-query.ts` chọn video mobile ngay từ lần render đầu. Phạm vi thay đổi, số liệu tài nguyên và cách kiểm tra ở `docs/mobile-optimization.md`.
+Mobile: `src/mobile.css` chứa bố cục gọn cho trang con trên điện thoại; `BrandMark.tsx` dùng logo theo mật độ điểm ảnh; `use-media-query.ts` chọn video mobile ngay từ lần render đầu. Phạm vi thay đổi, số liệu tài nguyên và cách kiểm tra ở `docs/mobile-optimization.md`.

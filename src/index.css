@@ -317,7 +317,7 @@ p {
 }
 /* Projects */
 .sage {
-  background: #e6ebdf;
+  background: #e9e9e9;
 }
 .sand {
   background: #eee9e0;
@@ -475,7 +475,7 @@ p {
 }
 .service-copy li svg {
   width: 15px;
-  color: #807242;
+  color: #727272;
 }
 .service-art {
   background: #f5f5f7;
@@ -546,7 +546,7 @@ p {
 .process-output {
   display: inline-block;
   margin-top: 16px;
-  color: #7a6e49;
+  color: #6e6e6e;
   font-size: 12px;
 }
 .price-page-grid {
@@ -590,7 +590,7 @@ p {
 }
 .price-page-card li svg {
   width: 15px;
-  color: #797055;
+  color: #707070;
 }
 .price-page-card .pill-button {
   align-self: start;
@@ -771,7 +771,7 @@ p {
 }
 .form-success > svg {
   margin: 0 auto 25px;
-  color: #6a8657;
+  color: #7d7d7d;
 }
 .form-success h2 {
   margin-bottom: 15px;
@@ -878,7 +878,7 @@ p {
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  background: #d6d2c6;
+  background: #d2d2d2;
   aspect-ratio: 16/9;
 }
 .film-preview video {

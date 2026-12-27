@@ -52,8 +52,7 @@ export const Navbar = () => {
         scroll.current.resize();
         scroll.current.scrollTo(target, { duration: 1.1 });
       } else
-        window.scrollTo({
-          top: target.getBoundingClientRect().top + window.scrollY - 80,
+        target.scrollIntoView({
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
             .matches
             ? "instant"
